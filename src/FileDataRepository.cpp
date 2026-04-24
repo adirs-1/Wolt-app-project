@@ -5,7 +5,7 @@
 FileDataRepository::FileDataRepository(const std::string& path) : filePath(path) {
     loadAllData();
 }
-
+//loads the data from the file if it exists 
 void FileDataRepository::loadAllData() {
     std::ifstream file(filePath);
     
@@ -32,27 +32,40 @@ void FileDataRepository::loadAllData() {
     }
     file.close();
 }
-
+//saves the new products to the file and our database we are using in the current run
 void FileDataRepository::saveUserViews(int userId, const std::vector<int>& products) {
     if (products.empty()) return;
 
-    // Save to the local in-memory structure
+    std::vector<int> newProductsToSave; // Will hold only products we haven't seen before
+
+    // Save to the local in-memory structure and filter out duplicates
     for (int productId : products) {
-        inMemoryData[userId].insert(productId);
+        // insert() returns a std::pair. 
+        // result.second is 'true' if the element was actually inserted (meaning it is new).
+        // result.second is 'false' if the element was already in the set.
+        auto result = inMemoryData[userId].insert(productId);
+        
+        if (result.second == true) { 
+            newProductsToSave.push_back(productId);
+        }
     }
 
-    // Save to files for future executions (Persistence)
+    // If all products were already in the set, 
+    // there is nothing new to write.
+    if (newProductsToSave.empty()) return;
+
+    // save ONLY the new products to files for future executions
     std::ofstream file(filePath, std::ios::app);
     if (file.is_open()) {
         file << userId;
-        for (int productId : products) {
+        for (int productId : newProductsToSave) {
             file << " " << productId;
         }
         file << "\n"; // New line at the end of the command 
         file.close();
     } 
 }
-
+// getter for our database
 std::unordered_map<int, std::unordered_set<int>> FileDataRepository::getAllData() const {
     return inMemoryData;
 }
