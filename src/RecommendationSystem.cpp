@@ -79,7 +79,7 @@ std::unordered_map<int, int> RecommendationSystem::calculateAllProductWeights(in
         const std::unordered_set<int>& candidateProducts = data.at(candidateUser);
         
         for (int product : candidateProducts) {
-            if (targetUserProducts.count(product) == 0) {
+            if (targetUserProducts.count(product) == 0 && product != targetProduct) {
                 productWeights[product] += simScore; 
             }
         }
