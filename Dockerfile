@@ -23,8 +23,11 @@ WORKDIR /app
 # Copy project files from host to container
 COPY . .
 
-# Compile the project and tests 
-# (Update this line if you decide to use a Makefile later, e.g., RUN make)
+# 1. Compile the main interactive application (CLI)
+RUN g++ -std=c++17 src/*.cpp -o my_app
+
+# 2. Compile the unit tests (excluding main.cpp to avoid multiple main definitions)
 RUN g++ -std=c++17 $(find src -name "*.cpp" ! -name "main.cpp") tests/*.cpp -lgtest -lgtest_main -pthread -o run_tests
-# Default command to run the unit tests
-CMD ["./run_tests"]
+
+# Default command to run the interactive CLI
+CMD ["./my_app"]

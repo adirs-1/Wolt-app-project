@@ -42,3 +42,5 @@
 
 # VS Code local workspace settings
 .vscode/
+.DS_Store
+/.DS_Store
