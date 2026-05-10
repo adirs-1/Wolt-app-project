@@ -6,10 +6,16 @@
 #include "FileDataRepository.h"
 #include "RecommendationSystem.h"
 #include "CommandHandlers.h"
+#include <sys/socket.h>
+#include <stdio.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <TcpServer.h>
 
 using namespace std;
 
-int main() {
+int main(int argc, char* argv[]) {
     // 1. Create the data repository BEFORE the loop
     FileDataRepository repo("data/user_views.txt");
 
@@ -18,44 +24,10 @@ int main() {
     // to pass the physical memory address of the 'repo' object.
     RecommendationSystem recSystem(&repo);
 
-    string line;
-    
-    // Infinite loop reading lines from standard input
-    while (getline(cin, line)) {
-        
-        vector<string> tokens = CommandParser::parseCommandLine(line);
-        
-        // Ignore empty lines or invalid commands (e.g., lines with tabs)
-        if (tokens.empty()) {
-            continue;
-        }
+    // 3. Extract server port number from the arguments to main
+    const int server_port = stoi(argv[1]);
 
-        const string& command = tokens[0];
-
-        // Route the command based on the first token
-        if (command == "add") {
-            // Valid 'add' command must have: command, userid, and at least 1 productid (Total >= 3)
-            if (tokens.size() >= 3) {
-                // Add logic will go here
-                handleAddCommand(tokens, repo);
-            }
-        } 
-        else if (command == "recommend") {
-            // Valid 'recommend' command must have exactly: command, userid, productid (Total == 3)
-            if (tokens.size() == 3) {
-                // Recommend logic will go here
-                handleRecommendCommand(tokens, recSystem);
-            }
-        }
-        else if (command == "help") {
-            // Valid 'help' command must stand alone (Total == 1)
-            if (tokens.size() == 1) {
-                // Print help menu
-                handleHelpCommand();
-            }
-        }
-        // Any other command falls through and is silently ignored
-    }
-
+    TcpServer server(recSystem,repo);
+    server.initiallizeServer(server_port);
     return 0;
 }
