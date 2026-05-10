@@ -2,6 +2,43 @@
 #include <iostream>
 using namespace std;
 
+std::string routeCommand(const std::vector<std::string>& tokens, IDataRepository& repo, const RecommendationSystem& recSys) {
+    // To Do
+    return "";
+}
+std::string handlePostCommand(const std::vector<std::string>& tokens, IDataRepository& repo) {
+    // To Do
+    return "";
+}
+std::string handlePatchCommand(const std::vector<std::string>& tokens, IDataRepository& repo) {
+    // To Do
+    return "";
+}
+std::string handleDeleteCommand(const std::vector<std::string>& tokens, IDataRepository& repo) {
+    // To Do
+    return "";
+}
+std::string handleGetCommand(const std::vector<std::string>& tokens, const RecommendationSystem& recSys) {
+    // To Do
+    return "";
+}
+std::string handleHelpCommand() {
+    // To Do
+    return "";
+}
+
+
+
+
+
+
+
+
+
+
+
+
+// ------------------------------ Ex1 fucntions ------------------------------
 /**
  * @brief Adds the products of a certain user to the database
  * * @param tokens the array of the add command (eg: add [userId] [product1] ....)
@@ -70,11 +107,11 @@ void handleRecommendCommand(const vector<string>& tokens, const RecommendationSy
     }
 }
 
-/**
- * @brief Prints the available commands format.
- */
-void handleHelpCommand() {
-    cout << "add [userid] [productid 1] [productid2] ..." << "\n";
-    cout << "recommend [userid] [productid]" << "\n";
-    cout << "help" << "\n";
-}
+// /**
+//  * @brief Prints the available commands format.
+//  */
+// void handleHelpCommand() {
+//     cout << "add [userid] [productid 1] [productid2] ..." << "\n";
+//     cout << "recommend [userid] [productid]" << "\n";
+//     cout << "help" << "\n";
+// }
