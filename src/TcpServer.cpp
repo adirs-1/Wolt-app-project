@@ -7,8 +7,21 @@
 #include <string.h>
 #include <TcpServer.h>
 #include "CommandParser.h"
-#include "CommandHandlers.h"
+#include "CommandManage.h"
+#include "PostCommand.h"
+#include "PatchCommand.h"
+#include "DeleteCommand.h"
+#include "GetCommand.h"
+#include "HelpCommand.h"
 
+// Constructor
+TcpServer::TcpServer(RecommendationSystem& rs,IDataRepository& r): recSys(rs), repo(r) {
+    manager.addNewCommand("POST", std::make_unique<PostCommand>(repo));
+    manager.addNewCommand("PATCH", std::make_unique<PatchCommand>(repo));
+    manager.addNewCommand("DELETE", std::make_unique<DeleteCommand>(repo));
+    manager.addNewCommand("GET", std::make_unique<GetCommand>(repo, recSys));
+    manager.addNewCommand("HELP", std::make_unique<HelpCommand>(manager.getCommandsMap()));
+}
 std::string TcpServer::readFromClient(int clientSocket) {
     std::string message = ""; // The message to return
     char buffer[1]; // We read 1 byte each time
@@ -58,7 +71,7 @@ void TcpServer::handleClient(int clientSocket) {
         // Check if commands are valid
         // Call the selected command
         // receive response
-        std::string response = routeCommand(tokens, repo, recSys);
+        std::string response = manager.executeCommand(tokens);
         // Call writeToClient() to send the response info back to client
         writeToClient(clientSocket, response);
         // wait for next command from client
