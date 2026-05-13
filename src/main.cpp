@@ -5,7 +5,6 @@
 #include "IDataRepository.h"
 #include "FileDataRepository.h"
 #include "RecommendationSystem.h"
-#include "CommandHandlers.h"
 #include <sys/socket.h>
 #include <stdio.h>
 #include <netinet/in.h>
