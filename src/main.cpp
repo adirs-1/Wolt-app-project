@@ -5,12 +5,12 @@
 #include "IDataRepository.h"
 #include "FileDataRepository.h"
 #include "RecommendationSystem.h"
+#include "TcpServer.h"
 #include <sys/socket.h>
 #include <stdio.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
-#include "TcpServer.h"
 
 using namespace std;
 
