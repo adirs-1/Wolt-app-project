@@ -78,3 +78,23 @@ TEST(CommandParserTest, HandlesMissingArguments) {
     EXPECT_EQ(result.size(), 1);
     EXPECT_EQ(result[0], "add");
 }
+
+// Test 8: Valid numeric token
+TEST(CommandParserTest, ParseNumericToken_ValidNumber) {
+    EXPECT_EQ(CommandParser::parseNumericToken("100"), 100);
+}
+
+// Test 9: Negative number should return -1
+TEST(CommandParserTest, ParseNumericToken_NegativeNumberReturnsMinusOne) {
+    EXPECT_EQ(CommandParser::parseNumericToken("-5"), -1);
+}
+
+// Test 10: Mixed alphanumeric string (e.g., "80abc") should return -1
+TEST(CommandParserTest, ParseNumericToken_MixedStringReturnsMinusOne) {
+    EXPECT_EQ(CommandParser::parseNumericToken("80abc"), -1);
+}
+
+// Test 11: Completely non-numeric string should return -1
+TEST(CommandParserTest, ParseNumericToken_LettersReturnMinusOne) {
+    EXPECT_EQ(CommandParser::parseNumericToken("abc"), -1);
+}

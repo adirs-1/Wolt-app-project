@@ -2,11 +2,19 @@
 #include <iostream>
 
 // ---------------------- Ex 1 functions ----------------------
-// Constructor saves the path and immediately calls the loading function
+/**
+ * @brief Constructs a FileDataRepository object and immediately loads existing data.
+ * @param path The file path string indicating where the persistent user viewing data is stored.
+ */
 FileDataRepository::FileDataRepository(const std::string& path) : filePath(path) {
     loadAllData();
 }
-//loads the data from the file if it exists 
+
+/**
+ * @brief Reads user viewing history from the persistent text file into the in-memory map.
+ * Parses the file line by line, extracting the User ID and their associated Product IDs.
+ * If the file cannot be opened (e.g., it does not exist yet), it gracefully returns, leaving the map empty.
+ */
 void FileDataRepository::loadAllData() {
     std::ifstream file(filePath);
     
@@ -33,7 +41,14 @@ void FileDataRepository::loadAllData() {
     }
     file.close();
 }
-//saves the new products to the file and our database we are using in the current run
+
+/**
+ * @brief Adds a list of viewed products to a specific user's record and updates the persistent file.
+ * Filters out duplicate products that the user has already viewed.
+ * Only triggers a file update if entirely new products were actually added to the in-memory set.
+ * @param userId The unique identifier of the user.
+ * @param products A vector containing the product IDs the user has newly viewed.
+ */
 void FileDataRepository::saveUserViews(int userId, const std::vector<int>& products) {
     if (products.empty()) return;
 
@@ -58,18 +73,37 @@ void FileDataRepository::saveUserViews(int userId, const std::vector<int>& produ
     // Update the file with the changes we made in the map
     updateFile();
 }
-// getter for our database
+
+/**
+ * @brief Retrieves the entire in-memory database of users and their viewed products.
+ * @return std::unordered_map<int, std::unordered_set<int>> A map where keys are User IDs and values are sets of Product IDs.
+ */
 std::unordered_map<int, std::unordered_set<int>> FileDataRepository::getAllData() const {
     return inMemoryData;
 }
 
 // ---------------------- Ex 2 added functions ----------------------
+/**
+ * @brief Checks if a specific user exists within the current in-memory database.
+ * @param userId The unique identifier of the user to search for.
+ * @return true If the user exists in the system.
+ * @return false If the user does not exist.
+ */
 bool FileDataRepository::isUserExists(int userId) {
     if(inMemoryData.count(userId) > 0) {
         return true;
     }
     return false;
 }
+
+/**
+ * @brief Deletes specific products from a user's viewing history and synchronizes the file.
+ * Validates that the user exists and that every requested product to delete is actually present in their history.
+ * @param userId The unique identifier of the user.
+ * @param products A vector of product IDs to be removed from the user's record.
+ * @return true If the deletion from both memory and the file was completely successful.
+ * @return false If the user does not exist, the product list is empty, or a specified product is not in the user's history.
+ */
 bool FileDataRepository::deleteProducts(int userId, const std::vector<int>& products) {
     // Edge case: user doesn't exist in data base
     if(!isUserExists(userId)) {
@@ -96,6 +130,10 @@ bool FileDataRepository::deleteProducts(int userId, const std::vector<int>& prod
     return true;
 }
 
+/**
+ * @brief Flushes the current state of the in-memory data structure back to the persistent file.
+ * Overwrites the file entirely, formatting each line with a User ID followed by their associated Product IDs separated by spaces.
+ */
 void FileDataRepository::updateFile() {
     // Open file
     std::ofstream file(filePath);

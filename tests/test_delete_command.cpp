@@ -47,3 +47,24 @@ TEST_F(DeleteCommandTest, DeleteFailsIfProductMissing) {
     // Ensure transaction was aborted and product 100 was NOT deleted
     EXPECT_EQ(repo.getAllData()[1].count(100), 1); 
 }
+
+// Test 4: DELETE fails with partial numeric input (e.g., "80abc")
+TEST_F(DeleteCommandTest, DeleteFailsWithPartialNumericInput) {
+    FileDataRepository repo(testFile);
+    repo.saveUserViews(1, {100}); 
+    DeleteCommand cmd(repo);
+    
+    // User tries to delete product "80abc"
+    std::string response = cmd.execute({"DELETE", "1", "80abc"});
+    EXPECT_EQ(response, "400 Bad Request\n");
+}
+
+// Test 5: DELETE fails with a negative ID
+TEST_F(DeleteCommandTest, DeleteFailsWithNegativeId) {
+    FileDataRepository repo(testFile);
+    DeleteCommand cmd(repo);
+    
+    // User ID is -1
+    std::string response = cmd.execute({"DELETE", "-1", "100"});
+    EXPECT_EQ(response, "400 Bad Request\n");
+}

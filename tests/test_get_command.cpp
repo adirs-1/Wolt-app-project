@@ -50,3 +50,25 @@ TEST_F(GetCommandTest, GetFailsWithTooManyArguments) {
     
     EXPECT_EQ(response, "400 Bad Request\n");
 }
+
+// Test 4: GET fails with partial numeric input (e.g., "80abc")
+TEST_F(GetCommandTest, GetFailsWithPartialNumericInput) {
+    FileDataRepository repo(testFile);
+    RecommendationSystem rs(&repo);
+    GetCommand cmd(repo, rs);
+    
+    // Target product ID is "80abc"
+    std::string response = cmd.execute({"GET", "1", "80abc"});
+    EXPECT_EQ(response, "400 Bad Request\n");
+}
+
+// Test 5: GET fails with a negative ID
+TEST_F(GetCommandTest, GetFailsWithNegativeId) {
+    FileDataRepository repo(testFile);
+    RecommendationSystem rs(&repo);
+    GetCommand cmd(repo, rs);
+    
+    // Target user ID is -1
+    std::string response = cmd.execute({"GET", "-1", "100"});
+    EXPECT_EQ(response, "400 Bad Request\n");
+}
