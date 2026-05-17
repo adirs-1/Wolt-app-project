@@ -61,3 +61,23 @@ TEST_F(PostCommandTest, PostFailsWithNonNumericInput) {
     
     EXPECT_EQ(response, "400 Bad Request\n");
 }
+
+// Test 5: POST fails with partial numeric input (e.g., "80abc")
+TEST_F(PostCommandTest, PostFailsWithPartialNumericInput) {
+    FileDataRepository repo(testFile);
+    PostCommand cmd(repo);
+    
+    // User tries to add product "80abc"
+    std::string response = cmd.execute({"POST", "1", "80abc"});
+    EXPECT_EQ(response, "400 Bad Request\n");
+}
+
+// Test 6: POST fails with a negative ID
+TEST_F(PostCommandTest, PostFailsWithNegativeId) {
+    FileDataRepository repo(testFile);
+    PostCommand cmd(repo);
+    
+    // User ID is -1
+    std::string response = cmd.execute({"POST", "-1", "100"});
+    EXPECT_EQ(response, "400 Bad Request\n");
+}

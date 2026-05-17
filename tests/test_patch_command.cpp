@@ -55,3 +55,24 @@ TEST_F(PatchCommandTest, PatchFailsWithInvalidSyntax) {
     
     EXPECT_EQ(response, "400 Bad Request\n");
 }
+
+// Test 5: PATCH fails with partial numeric input (e.g., "80abc")
+TEST_F(PatchCommandTest, PatchFailsWithPartialNumericInput) {
+    FileDataRepository repo(testFile);
+    repo.saveUserViews(1, {100}); 
+    PatchCommand cmd(repo);
+    
+    // User tries to add product "80abc"
+    std::string response = cmd.execute({"PATCH", "1", "80abc"});
+    EXPECT_EQ(response, "400 Bad Request\n");
+}
+
+// Test 6: PATCH fails with a negative ID
+TEST_F(PatchCommandTest, PatchFailsWithNegativeId) {
+    FileDataRepository repo(testFile);
+    PatchCommand cmd(repo);
+    
+    // User ID is -1
+    std::string response = cmd.execute({"PATCH", "-1", "100"});
+    EXPECT_EQ(response, "400 Bad Request\n");
+}

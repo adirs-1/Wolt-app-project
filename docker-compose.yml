@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # 1. C++ TCP Server Service
+  server:
+    build: .
+    container_name: server_container
+    command: ["./server_app", "8080"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data  # Persists user_views.txt on the host machine
+
+  # 2. Python Client Service
+  client:
+    build: .
+    container_name: client_container
+    # The client uses "server" as the IP address, resolved automatically by Docker
+    command: ["python3", "src/ClientRecommendation.py", "server", "8080"]
+    depends_on:
+      - server            # Ensures the client starts only after the server is up
+    stdin_open: true      # Equivalent to -i in docker run (keeps stdin open)
+    tty: true             # Equivalent to -t in docker run (allocates a pseudo-TTY)
+
+  # 3. Google Test Service
+  tests:
+    build: .
+    container_name: tests_container
+    command: ["./run_tests"]
+    profiles:
+      - donotstart        # Special profile to prevent tests from running by default
