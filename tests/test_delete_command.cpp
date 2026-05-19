@@ -68,3 +68,12 @@ TEST_F(DeleteCommandTest, DeleteFailsWithNegativeId) {
     std::string response = cmd.execute({"DELETE", "-1", "100"});
     EXPECT_EQ(response, "400 Bad Request\n");
 }
+
+// Test 6: DELETE fails with double product id
+TEST_F(DeleteCommandTest, DeleteFailsWithDoubleProduct) {
+    FileDataRepository repo(testFile);
+    DeleteCommand cmd(repo);
+    
+    std::string response = cmd.execute({"DELETE", "1", "100", "100"});
+    EXPECT_EQ(response, "404 Not Found\n");
+}
