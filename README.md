@@ -125,6 +125,41 @@ GET 1 199
 ```
 
 ### Application Screenshots
-*(Add your screenshots here demonstrating the Jira board, project structure, or terminal execution as required by the assignment guidelines).*
 
-![Execution Screenshot](./data/placeholder_image_name.png)
+### 1. First Time Docker Build
+Demonstrating the initial setup and compilation of the C++ server environment.
+
+![First Time Build - Part 1](./data/first_time_build1.png)
+![](./data/first_time_build2.png)
+
+
+### 2. Client-Server Interaction
+   Interactive session showing TCP communication between the Python client and C++ server, processing recommendations.
+   
+   ![Client-Server Execution](./data/client_server_execution.png)
+
+
+   ### 3. Subsequent Run (No Recompilation)
+   Starting the server quickly from the existing image without needing to rebuild.
+   
+   ![Subsequent Run](./data/subsequent_run.png)
+
+
+   ### 4. Database Reset
+   Gracefully shutting down containers and wiping the persistent data volume to start fresh.
+   
+   ![Database Reset](./data/database_reset.png)
+
+   
+   ### 5. Automated Unit Tests
+   Execution of the comprehensive Google Test suite, verifying command parsing, repository operations, and the recommendation logic.
+   
+   ![Unit Tests](./data/unit_tests1.png)
+
+   ![Test resualts](./data/unit_tests2.png)
+   
+
+   ### 6. Jira Project Board
+   Project management and task tracking demonstrating agile workflow throughout the assignment.
+   
+   ![Jira Board](./data/jira_board.png)
