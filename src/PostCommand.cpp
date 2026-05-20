@@ -55,5 +55,5 @@ string PostCommand::execute(const std::vector<std::string>& tokens) {
  * * @return std::string A formatted string describing the command and its expected arguments.
  */
 std::string PostCommand::getHelpString() const {
-    return "POST, arguments: [userid] [productid1] [productid2]...\n";
+    return "POST, arguments: [userid] [productid1] [productid2] ...\n";
 }

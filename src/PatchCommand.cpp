@@ -55,5 +55,5 @@ string PatchCommand::execute(const std::vector<std::string>& tokens) {
  * * @return std::string A formatted string describing the command and its expected arguments.
  */
 string PatchCommand::getHelpString() const {
-    return "PATCH, arguments: [userid] [productid1] [productid2]...\n";
+    return "PATCH, arguments: [userid] [productid1] [productid2] ...\n";
 }
