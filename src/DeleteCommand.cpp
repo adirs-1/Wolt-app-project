@@ -34,13 +34,25 @@ string DeleteCommand::execute(const std::vector<std::string>& tokens) {
 
     // Create array of products
     vector<int> products;
+    // Used to detect duplicates
+    unordered_set<int> seenProducts;
+
     // Add all products to the array and convert each one to integer
     for(size_t i = 2; i < tokens.size(); i++){
         int product = CommandParser::parseNumericToken(tokens[i]);
-        // Check if the product isn't valid
+        // Edge case: check if the product isn't valid
         if (product == -1) {
             return "400 Bad Request\n";
         }
+        // Edge case: check for Duplicate product (i.e: the command: "delete 1 100 100" isn't valid)
+        if (seenProducts.count(product)) {
+            return "404 Not Found\n";
+        }
+
+        // Mark as seen
+        seenProducts.insert(product);
+
+        // Add to vector
         products.push_back(product);
     }
 

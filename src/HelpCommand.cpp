@@ -38,5 +38,5 @@ std::string HelpCommand::execute(const std::vector<std::string>& tokens) {
  * * @return std::string A string containing exactly "help\n".
  */
 std::string HelpCommand::getHelpString() const {
-    return "help\n";
+    return "HELP\n";
 }

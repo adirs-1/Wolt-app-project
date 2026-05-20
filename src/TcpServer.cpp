@@ -98,7 +98,10 @@ void TcpServer::handleClient(int clientSocket) {
         // Parse the line into a string array
         std::vector<std::string> tokens = CommandParser::parseCommandLine(line);
 
-        if (tokens.empty()) continue;
+        if (tokens.empty()) {
+            writeToClient(clientSocket, "400 Bad Request\n");
+            continue;
+        }
         // Check if commands are valid
         // Call the selected command
         // receive response
