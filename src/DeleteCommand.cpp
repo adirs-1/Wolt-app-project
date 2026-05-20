@@ -72,5 +72,5 @@ string DeleteCommand::execute(const std::vector<std::string>& tokens) {
  * * @return std::string A formatted string describing the command and its expected arguments.
  */
 string DeleteCommand::getHelpString() const {
-    return "DELETE, arguments: [userid] [productid1] [productid2]...\n";
+    return "DELETE, arguments: [userid] [productid1] [productid2] ...\n";
 }
