@@ -1,0 +1,12 @@
+{
+  "name": "wolt-web-server",
+  "version": "1.0.0",
+  "description": "Node.js MVC server for Wolt project",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

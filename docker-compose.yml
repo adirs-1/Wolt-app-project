@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # 1. C++ TCP Server Service
+  # 1. C++ TCP Server Service (Exercise 2)
   server:
     build: .
     container_name: server_container
@@ -11,21 +11,29 @@ services:
     volumes:
       - ./data:/app/data  # Persists user_views.txt on the host machine
 
-  # 2. Python Client Service
+  # 2. Python Client Service (Exercise 2)
   client:
     build: .
     container_name: client_container
-    # The client uses "server" as the IP address, resolved automatically by Docker
     command: ["python3", "src/ClientRecommendation.py", "server", "8080"]
     depends_on:
-      - server            # Ensures the client starts only after the server is up
-    stdin_open: true      # Equivalent to -i in docker run (keeps stdin open)
-    tty: true             # Equivalent to -t in docker run (allocates a pseudo-TTY)
+      - server
+    stdin_open: true
+    tty: true
 
-  # 3. Google Test Service
+  # 3. Google Test Service (Exercise 2)
   tests:
     build: .
     container_name: tests_container
     command: ["./run_tests"]
     profiles:
-      - donotstart        # Special profile to prevent tests from running by default
+      - donotstart
+
+  # 4. Node.js MVC Web Server (Exercise 3 - New!)
+  web:
+    build: ./web_server    # Points to the new directory and its Dockerfile
+    container_name: web_container
+    ports:
+      - "3000:3000"        # Exposes port 3000 to the host machine
+    depends_on:
+      - server             # Ensures the C++ server starts before the Web server
