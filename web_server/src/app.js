@@ -4,6 +4,19 @@ const port = 3000;
 
 // Parse incoming JSON requests
 app.use(express.json());
+// ================================ User ================================
+// Import user router file
+const userRoutes = require('./routes/UserRoutes');
+// We tell the web server that: each request that starts with: '/api/users' are routed to the file: userRoutes.js 
+app.use('/api/users', userRoutes);
+// ======================================================================
+
+// ================================ Token ================================
+// Import token router file
+const tokenRoutes = require('./routes/TokenRoutes');
+// We tell the web server that: each request that starts with: '/api/tokens' are routed to the file: TokenRoutes.js 
+app.use('/api/tokens', tokenRoutes);
+// ======================================================================
 
 app.get('/api', (req, res) => {
     res.json({ message: "Wolt Node.js MVC backend is running!" });
