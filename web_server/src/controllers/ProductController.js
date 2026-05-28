@@ -1,4 +1,6 @@
 const ProductModel = require('../models/ProductModel');
+const TcpClientService = require('../services/TcpClientService');
+const UserModel = require('../models/UserModel');
 
 const ProductController = {
     /**
@@ -41,20 +43,48 @@ const ProductController = {
     },
 
     /**
-     * @description Retrieves a specific product from a restaurant's menu
+     * @description Retrieves a specific product and asynchronously updates the C++ viewing history if the user is authenticated
      * @route GET /api/restaurants/:id/products/:pId
-     * @param {Object} req - The Express request object (restaurant ID in params.id, product ID in params.pId)
+     * @param {Object} req - The Express request object
      * @param {Object} res - The Express response object
      * @returns {Object} 200 OK with the product object, or 404 if not found
      */
-    getProductById: (req, res) => {
+    getProductById: async (req, res) => {
         const productId = req.params.pId;
         const product = ProductModel.getProductById(productId);
+
+        const userExists = UserModel.findUserById(userId);
         // Edge case: product doesn't exist
         if (!product) {
             return res.status(404).json({ error: "Product not found" });
         }
 
+        // Logic for C++ Recommendation Engine Integration
+        // We check manually for the header (if there is a logged-in user) because viewing a product does NOT require the client to be a loggen-in user
+        const userId = req.headers['x-user-id'];
+        // Only if the user is logged-in we preform the C++ logic ()
+        if (userId && userExists) {
+            try {
+                // 1. Translate UUIDs to C++ compatible integers
+                const mappedUserId = TcpClientService.getMappedUserId(userId);
+                const mappedProductId = TcpClientService.getMappedProductId(productId);
+
+                // 2. Construct the exact command string required by Ex2 C++ server.
+                // NOTE: Change "POST" to whatever specific string our C++ server expects for a viewing action!
+                const commandString = `POST ${mappedUserId} ${mappedProductId}`;
+
+                // 3. Send the command and wait for the Promise to resolve
+                await TcpClientService.sendCommand(commandString);
+                
+                // (Optional) console.log("Successfully updated viewing history in C++ server");
+            } catch (error) {
+                // 4. If the C++ server is down, we catch the error here so the Node server does not crash.
+                // The client will still receive the product details normally below.
+                console.error("Failed to update recommendation engine:", error);
+            }
+        }
+
+        // Return the product details to the client regardless of the C++ server status
         return res.status(200).json(product);
     },
 
