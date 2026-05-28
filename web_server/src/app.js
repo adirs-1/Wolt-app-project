@@ -20,7 +20,16 @@ const restaurantRoutes = require('./routes/RestaurantRoutes');
 
 // We tell the web server that: each request that starts with: '/api/restaurants' are routed to the file: RestaurantRoutes.js
 app.use('/api/restaurants', restaurantRoutes);
+// ============================== Order =================================
+// Import the orders router
+const orderRoutes = require('./routes/OrderRoutes');
+
+// Mount the router at the specific base path
+app.use('/api/orders', orderRoutes);
 // ======================================================================
+
+
+
 app.get('/api', (req, res) => {
     res.json({ message: "Wolt Node.js MVC backend is running!" });
 });
