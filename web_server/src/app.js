@@ -9,15 +9,18 @@ app.use(express.json());
 const userRoutes = require('./routes/UserRoutes');
 // We tell the web server that: each request that starts with: '/api/users' are routed to the file: userRoutes.js 
 app.use('/api/users', userRoutes);
-// ======================================================================
-
-// ================================ Token ================================
+// ================================ Token ===============================
 // Import token router file
 const tokenRoutes = require('./routes/TokenRoutes');
 // We tell the web server that: each request that starts with: '/api/tokens' are routed to the file: TokenRoutes.js 
 app.use('/api/tokens', tokenRoutes);
-// ======================================================================
+// ============================== Restaurant ============================
+// Import the restaurant router file
+const restaurantRoutes = require('./routes/RestaurantRoutes');
 
+// We tell the web server that: each request that starts with: '/api/restaurants' are routed to the file: RestaurantRoutes.js
+app.use('/api/restaurants', restaurantRoutes);
+// ======================================================================
 app.get('/api', (req, res) => {
     res.json({ message: "Wolt Node.js MVC backend is running!" });
 });
