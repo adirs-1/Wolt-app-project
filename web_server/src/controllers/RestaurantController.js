@@ -1,0 +1,106 @@
+const RestaurantModel = require('../models/RestaurantModel');
+
+const RestaurantController = {
+    /**
+     * @description Retrieves all restaurants from the memory
+     * @route GET /api/restaurants
+     * @param {Object} req - The Express request object containing client data
+     * @param {Object} res - The Express response object used to send data back
+     * @returns {Object} 200 OK with an array of restaurant objects
+     */
+    getAllRestaurants: (req, res) => {
+        const restaurants = RestaurantModel.getAllRestaurants();
+        return res.status(200).json(restaurants);
+    },
+
+    /**
+     * @description Retrieves a specific restaurant by its ID
+     * @route GET /api/restaurants/:id
+     * @param {Object} req - The Express request object, holding the ID in params
+     * @param {Object} res - The Express response object
+     * @returns {Object} 200 OK with the restaurant object, or 404 if not found
+     */
+    getRestaurantById: (req, res) => {
+        const restaurantId = req.params.id;
+        const restaurant = RestaurantModel.getRestaurantById(restaurantId);
+        // Edge case: restaurant doesnt exist (model returns 'undefined')
+        if (!restaurant) {
+            return res.status(404).json({ error: "Restaurant not found" });
+        }
+
+        return res.status(200).json(restaurant);
+    },
+
+    /**
+     * @description Creates a new restaurant in the system
+     * @route POST /api/restaurants
+     * @param {Object} req - The Express request object, holding data in the body
+     * @param {Object} res - The Express response object
+     * @returns {Object} 201 Created with a Location header and empty body, or 400 if validation fails
+     */
+    createRestaurant: (req, res) => {
+        const data = req.body;
+
+        // Edge case: Client must provide a restaurant name
+        if (!data.name) {
+            return res.status(400).json({ error: "Name is required" });
+        }
+
+        const newRestaurant = RestaurantModel.createRestaurant({ name: data.name });
+
+        // Assignment requirement: Return 201 Created with a Location header and empty body
+        res.location(`/api/restaurants/${newRestaurant.id}`);
+        return res.status(201).send(); 
+    },
+
+    /**
+     * @description Updates existing fields of a restaurant
+     * @route PATCH /api/restaurants/:id
+     * @param {Object} req - The Express request object (ID in params, updates in body)
+     * @param {Object} res - The Express response object
+     * @returns {Object} 204 No Content on success, 400 for bad fields, or 404 if not found
+     */
+    updateRestaurant: (req, res) => {
+        const restaurantId = req.params.id;
+        const updateData = req.body;
+
+        // Edge case: Client MUST NOT update id, if he tries it is an error
+        if (updateData.id) {
+            return res.status(400).json({ error: "Cannot update restaurant ID" });
+        }
+
+        // Update
+        const updatedRestaurant = RestaurantModel.updateRestaurant(restaurantId, updateData);
+
+        // Edge case: restaurant doesn't exist (model returned undefined)
+        if (!updatedRestaurant) {
+            return res.status(404).json({ error: "Restaurant not found" });
+        }
+
+        // Assignment requirement: Successful update returns 204 No Content
+        return res.status(204).send();
+    },
+
+    /**
+     * @description Deletes a restaurant from the system
+     * @route DELETE /api/restaurants/:id
+     * @param {Object} req - The Express request object
+     * @param {Object} res - The Express response object
+     * @returns {Object} 204 No Content on success, or 404 if not found
+     */
+    deleteRestaurant: (req, res) => {
+        const restaurantId = req.params.id;
+        
+        // Delete the restaurant
+        const isDeleted = RestaurantModel.deleteRestaurant(restaurantId);
+        // Edge case: Edge case: restaurant doesn't exist (model returned undefined)
+        if (!isDeleted) {
+            return res.status(404).json({ error: "Restaurant not found" });
+        }
+
+        // Assignment requirement: Successful deletion returns 204 No Content
+        return res.status(204).send();
+    }
+};
+
+module.exports = RestaurantController;
