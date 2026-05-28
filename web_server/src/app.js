@@ -26,14 +26,14 @@ const orderRoutes = require('./routes/OrderRoutes');
 
 // Mount the router at the specific base path
 app.use('/api/orders', orderRoutes);
+// ============================== Search =================================
+// Import the search router
+const searchRoutes = require('./routes/SearchRoutes');
+
+// Mount the search router at the specific base path
+app.use('/api/search', searchRoutes);
 // ======================================================================
 
-
-
-app.get('/api', (req, res) => {
-    res.json({ message: "Wolt Node.js MVC backend is running!" });
-});
-
 app.listen(port, () => {
-    console.log(`Web server listening on port ${port}`);
+    //console.log(`Web server listening on port ${port}`);
 });

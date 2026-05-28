@@ -85,6 +85,14 @@ const ProductModel = {
 
         products.splice(index, 1);
         return true;
+    },
+
+    /**
+     * @description Retrieves all products across all restaurants for global search
+     * @returns {Array} An array of all product objects
+     */
+    getAllProducts: () => {
+        return products;
     }
 };
 
