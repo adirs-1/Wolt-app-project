@@ -54,6 +54,7 @@ const ProductController = {
         const product = ProductModel.getProductById(productId);
 
         const userExists = UserModel.findUserById(userId);
+        const userId = req.headers['x-user-id'];
         // Edge case: product doesn't exist
         if (!product) {
             return res.status(404).json({ error: "Product not found" });
@@ -61,7 +62,6 @@ const ProductController = {
 
         // Logic for C++ Recommendation Engine Integration
         // We check manually for the header (if there is a logged-in user) because viewing a product does NOT require the client to be a loggen-in user
-        const userId = req.headers['x-user-id'];
         // Only if the user is logged-in we preform the C++ logic ()
         if (userId && userExists) {
             try {
