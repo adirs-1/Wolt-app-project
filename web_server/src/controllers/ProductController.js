@@ -52,7 +52,8 @@ const ProductController = {
     getProductById: async (req, res) => {
         const productId = req.params.pId;
         const product = ProductModel.getProductById(productId);
-
+        
+        const userId = req.headers['x-user-id'];
         const userExists = UserModel.findUserById(userId);
         const userId = req.headers['x-user-id'];
         // Edge case: product doesn't exist
