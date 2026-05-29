@@ -82,3 +82,4 @@ const RestaurantModel = {
         return true;
     }
 }
+module.exports = RestaurantModel;
