@@ -29,11 +29,14 @@ services:
     profiles:
       - donotstart
 
-  # 4. Node.js MVC Web Server (Exercise 3 - New!)
+ # 4. Node.js MVC Web Server (Exercise 3 - New!)
   web:
-    build: ./web_server    # Points to the new directory and its Dockerfile
+    build: ./web_server
     container_name: web_container
     ports:
-      - "3000:3000"        # Exposes port 3000 to the host machine
+      - "3000:3000"
     depends_on:
-      - server             # Ensures the C++ server starts before the Web server
+      - server
+    environment:
+      - CPP_HOST=server
+      - CPP_PORT=8080

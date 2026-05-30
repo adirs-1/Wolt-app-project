@@ -13,8 +13,8 @@ let productCounter = 1;
 
 // Configuration for the C++ Ex2 Server
 // Assuming it runs on the same computer (localhost) on port 5555
-const CPP_SERVER_PORT = 5555;
-const CPP_SERVER_HOST = '127.0.0.1';
+const CPP_SERVER_PORT = process.env.CPP_PORT || 5555;
+const CPP_SERVER_HOST = process.env.CPP_HOST || '127.0.0.1';
 
 const TcpClientService = {
     /**
