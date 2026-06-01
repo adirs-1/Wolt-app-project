@@ -32,8 +32,9 @@ const UserController = {
 
         // If everything is valid we create user (using the function inside modles)
         const newUser = UserModel.createUser(userData);
-        // Return to the client a valid status and the new objet
-        return res.status(201).json(newUser);
+        // Strip password before sending response
+        const { password, ...safeUser } = newUser;
+        return res.status(201).json(safeUser);
     },
 
     /**
@@ -49,8 +50,9 @@ const UserController = {
         if(!user) {
             return res.status(404).json({ error: "User not found" });
         }
-        // Return to the client valid status and the user's data
-        return res.status(200).json(user);
+        // Strip password before sending response
+        const { password, ...safeUser } = user;
+        return res.status(200).json(safeUser);
     }
 };
 
