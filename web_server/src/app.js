@@ -37,3 +37,6 @@ app.use('/api/search', searchRoutes);
 app.listen(port, () => {
     //console.log(`Web server listening on port ${port}`);
 });
+
+// Mount the deafult path to return JSON and not HTML
+app.use((req, res) => res.status(404).json({ error: "Not found" }));

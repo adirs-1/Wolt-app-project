@@ -13,9 +13,9 @@ const ProductModel = {
      */
     createProduct: (restaurantId, data) => {
         const newProduct = {
-            id: crypto.randomUUID(),
+            ...data,
             restaurantId: restaurantId, // Foreign key linking to the restaurant
-            ...data
+            id: crypto.randomUUID()
         };
         products.push(newProduct);
         return newProduct;
@@ -93,6 +93,18 @@ const ProductModel = {
      */
     getAllProducts: () => {
         return products;
+    },
+
+    /**
+     * @description Deletes all products belonging to a specific restaurant (used when a restaurant is deleted)
+     * @param {string} restaurantId - The ID of the restaurant whose products should be removed
+     */
+    deleteProductsByRestaurantId: (restaurantId) => {
+        for (let i = products.length - 1; i >= 0; i--) {
+            if (products[i].restaurantId === restaurantId) {
+                products.splice(i, 1);
+            }
+        }
     }
 };
 

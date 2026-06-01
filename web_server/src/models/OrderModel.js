@@ -12,9 +12,9 @@ const OrderModel = {
      */
     createOrder: (userId, orderData) => {
         const newOrder = {
-            id: crypto.randomUUID(),
+            ...orderData,
             userId: userId,
-            ...orderData
+            id: crypto.randomUUID()
         };
         
         orders.push(newOrder);

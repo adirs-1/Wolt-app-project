@@ -1,4 +1,5 @@
 const ProductModel = require('../models/ProductModel');
+const RestaurantModel = require('../models/RestaurantModel');
 const TcpClientService = require('../services/TcpClientService');
 const UserModel = require('../models/UserModel');
 
@@ -12,8 +13,14 @@ const ProductController = {
      */
     getMenu: (req, res) => {
         const restaurantId = req.params.id;
+
+        // Edge case: restaurant must exist before listing its products
+        if (!RestaurantModel.getRestaurantById(restaurantId)) {
+            return res.status(404).json({ error: "Restaurant not found" });
+        }
+
         const menu = ProductModel.getProductsByRestaurantId(restaurantId);
-        
+
         // If there are no products, 'menu' will be an empty array [], which is completely valid.
         return res.status(200).json(menu);
     },
@@ -28,6 +35,11 @@ const ProductController = {
     createProduct: (req, res) => {
         const restaurantId = req.params.id;
         const data = req.body;
+
+        // Edge case: restaurant must exist before adding a product to it
+        if (!RestaurantModel.getRestaurantById(restaurantId)) {
+            return res.status(404).json({ error: "Restaurant not found" });
+        }
 
         // Edge case: A product must have at least a name
         if (!data.name) {
@@ -54,8 +66,8 @@ const ProductController = {
         const product = ProductModel.getProductById(productId);
         const userId = req.headers['x-user-id'];
         const userExists = UserModel.findUserById(userId);
-        // Edge case: product doesn't exist
-        if (!product) {
+        // Edge case: product doesn't exist, or it exists but belongs to a different restaurant
+        if (!product || product.restaurantId !== req.params.id) {
             return res.status(404).json({ error: "Product not found" });
         }
 
@@ -103,11 +115,13 @@ const ProductController = {
             return res.status(400).json({ error: "Cannot update product ID or restaurant ID" });
         }
 
-        const updatedProduct = ProductModel.updateProduct(productId, updateData);
-        // Edge case: product doesn't exist
-        if (!updatedProduct) {
+        // Edge case: product doesn't exist, or belongs to a different restaurant than the URL
+        const existingProduct = ProductModel.getProductById(productId);
+        if (!existingProduct || existingProduct.restaurantId !== req.params.id) {
             return res.status(404).json({ error: "Product not found" });
         }
+
+        ProductModel.updateProduct(productId, updateData);
 
         return res.status(204).send();
     },
@@ -121,12 +135,14 @@ const ProductController = {
      */
     deleteProduct: (req, res) => {
         const productId = req.params.pId;
-        
-        const isDeleted = ProductModel.deleteProduct(productId);
-        // Edge case: product doesn't exist
-        if (!isDeleted) {
+
+        // Edge case: product doesn't exist, or belongs to a different restaurant than the URL
+        const existingProduct = ProductModel.getProductById(productId);
+        if (!existingProduct || existingProduct.restaurantId !== req.params.id) {
             return res.status(404).json({ error: "Product not found" });
         }
+
+        ProductModel.deleteProduct(productId);
 
         return res.status(204).send();
     }

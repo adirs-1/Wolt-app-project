@@ -69,7 +69,7 @@ const TcpClientService = {
             // 1. Attempt to connect to the C++ server
             client.connect(CPP_SERVER_PORT, CPP_SERVER_HOST, () => {
                 // Connection established, send the command
-                client.write(command);
+                client.write(command + '\n');
             });
 
             // 2. Listen for incoming data (the response)
