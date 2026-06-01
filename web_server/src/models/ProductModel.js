@@ -2,6 +2,9 @@ const crypto = require('crypto');
 
 // Our In-Memory database for products
 const products = [];
+// A Map to track which users viewed which products
+// Key: productId (string), Value: Set of userIds (Set<string>)
+const productViewsTracker = new Map();
 
 const ProductModel = {
     /**
@@ -105,6 +108,54 @@ const ProductModel = {
                 products.splice(i, 1);
             }
         }
+    },
+/**
+     * @description Records that a specific user has viewed a specific product.
+     * @route N/A - This is an internal Model function.
+     * @param {string} productId - The unique UUID of the viewed product.
+     * @param {string} userId - The unique UUID of the user who viewed the product.
+     * @returns {void}
+     */
+    markProductAsViewed: (productId, userId) => {
+        // Edge case: if user doesnt exist is treated in controller so we do 
+        // not create a dependancy in UserModel
+        
+        // Edge case: product doesnt exist at all
+        const productExists = products.find(p => p.id === productId);
+        if(!productExists) {
+            return undefined;
+        }
+        // If the product doesn't exist in our tracker yet, initialize an empty Set for it
+        if (!productViewsTracker.has(productId)) {
+            productViewsTracker.set(productId, new Set());
+        }
+        
+        // Add the user to the product's Set of viewers (Set automatically handles duplicates)
+        productViewsTracker.get(productId).add(userId);
+    },
+
+    /**
+     * @description Retrieves a list of all user IDs who have viewed a specific product.
+     * @route N/A - This is an internal Model function.
+     * @param {string} productId - The unique UUID of the product.
+     * @returns {Array<string>} An array of user UUIDs who viewed the product. Returns an empty array if none.
+     */
+    getUsersWhoViewedProduct: (productId) => {
+        if (productViewsTracker.has(productId)) {
+            // Convert the Set back to an Array so controllers can iterate over it easily
+            return Array.from(productViewsTracker.get(productId));
+        }
+        return [];
+    },
+
+    /**
+     * @description Removes the view tracking data for a specific product when it is permanently deleted.
+     * @route N/A - This is an internal Model function.
+     * @param {string} productId - The unique UUID of the deleted product.
+     * @returns {void}
+     */
+    removeProductViewTracking: (productId) => {
+        productViewsTracker.delete(productId);
     }
 };
 
