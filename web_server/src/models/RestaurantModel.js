@@ -12,8 +12,8 @@ const RestaurantModel = {
      */
     createRestaurant: (data) => {
         const newRestaurant = {
-            id: crypto.randomUUID(),
-            ...data
+            ...data,
+            id: crypto.randomUUID()
         };
         // Add the restaurant to the global arry
         restaurants.push(newRestaurant);
@@ -57,7 +57,10 @@ const RestaurantModel = {
         // Update the current objet with the new data
         // Object.assign takes the existing object and overrides it's field with the updated fields and puts it in a new object
         const updatedRestaurant = Object.assign({}, restaurants[index], updateData);
-        
+
+        // Security fallback: prevent updateData from ever overriding the immutable ID
+        updatedRestaurant.id = restaurants[index].id;
+
         // Save the new updated object back to the array
         restaurants[index] = updatedRestaurant;
         

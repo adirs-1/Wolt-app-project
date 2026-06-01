@@ -1,4 +1,5 @@
 const OrderModel = require('../models/OrderModel');
+const RestaurantModel = require('../models/RestaurantModel');
 
 const OrderController = {
     /**
@@ -15,6 +16,14 @@ const OrderController = {
         // Edge case: Ensure the user actually sent items to order
         if (!orderData.items || !Array.isArray(orderData.items) || orderData.items.length === 0) {
             return res.status(400).json({ error: "Order must contain items" });
+        }
+
+        // Edge case: restaurantId must be provided and must reference a real restaurant
+        if (!orderData.restaurantId) {
+            return res.status(400).json({ error: "restaurantId is required" });
+        }
+        if (!RestaurantModel.getRestaurantById(orderData.restaurantId)) {
+            return res.status(404).json({ error: "Restaurant not found" });
         }
 
         // Create the order using the injected user ID

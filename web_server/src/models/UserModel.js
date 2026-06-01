@@ -14,8 +14,8 @@ const UserModel = {
         // Create new user object
         // Random a user id and unload user data to the object
         const newUser = {
-            id: crypto.randomUUID(),
-            ...userData
+            ...userData,
+            id: crypto.randomUUID()
         }
         // Save the user in the memory
         users.push(newUser);

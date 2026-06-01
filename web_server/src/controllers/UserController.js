@@ -20,6 +20,10 @@ const UserController = {
         if(!userData.password) {
             return res.status(400).json({ error: "Password is required" });
         }
+        // Check if there is no Phone
+        if(!userData.phone) {
+            return res.status(400).json({ error: "Phone is required" });
+        }
         // Check if a user with the same email already exists:
         const existingUser = UserModel.findUserByUserEmail(userData.email);
         if (existingUser) {

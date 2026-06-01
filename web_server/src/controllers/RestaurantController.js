@@ -1,4 +1,5 @@
 const RestaurantModel = require('../models/RestaurantModel');
+const ProductModel = require('../models/ProductModel');
 
 const RestaurantController = {
     /**
@@ -97,6 +98,9 @@ const RestaurantController = {
         if (!isDeleted) {
             return res.status(404).json({ error: "Restaurant not found" });
         }
+
+        // Cascade: remove all products that belonged to this restaurant
+        ProductModel.deleteProductsByRestaurantId(restaurantId);
 
         // Assignment requirement: Successful deletion returns 204 No Content
         return res.status(204).send();
