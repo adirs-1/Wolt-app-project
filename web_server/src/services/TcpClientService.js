@@ -75,15 +75,22 @@ const TcpClientService = {
             // 2. Listen for incoming data (the response)
             client.on('data', (data) => {
                 const response = data.toString().trim(); // Converting client's response to string
-                
+
                 // Close the connection to C++ server immediately after receiving the response
-                client.destroy(); 
-                
+                client.destroy();
+
                 // Resolve the promise with the answer
                 resolve(response);
             });
 
-            // 3. Listen for network errors (e.g., C++ server is not running)
+            // 3. Timeout: if no response within 3 seconds, give up and move on
+            client.setTimeout(3000);
+            client.on('timeout', () => {
+                client.destroy();
+                resolve('timeout');
+            });
+
+            // 4. Listen for network errors (e.g., C++ server is not running)
             client.on('error', (err) => {
                 reject(`TCP Connection Error: ${err.message}`);
             });
