@@ -1,5 +1,6 @@
 const RestaurantModel = require('../models/RestaurantModel');
 const ProductModel = require('../models/ProductModel');
+const TcpClientService = require('../services/TcpClientService');
 
 const RestaurantController = {
     /**
@@ -54,7 +55,7 @@ const RestaurantController = {
         return res.status(201).send();
     },
 
-    /**
+/**
      * @description Updates existing fields of a restaurant
      * @route PATCH /api/restaurants/:id
      * @param {Object} req - The Express request object (ID in params, updates in body)
@@ -70,8 +71,31 @@ const RestaurantController = {
             return res.status(400).json({ error: "Cannot update restaurant ID" });
         }
 
-        // Update
-        const updatedRestaurant = RestaurantModel.updateRestaurant(restaurantId, updateData);
+        // ==========================================
+        // Allow-listing (Security Filter)
+        // ==========================================
+        const safeUpdateData = {};
+
+        // Extract ONLY the fields we allow the client to change
+        if (updateData.name !== undefined) {
+            safeUpdateData.name = updateData.name;
+        }
+
+        if (updateData.phone !== undefined) {
+            safeUpdateData.phone = updateData.phone;
+        }
+        if (updateData.address !== undefined) {
+            safeUpdateData.address = updateData.address;
+        }
+        // Edge case: If the client sent a completely irrelevant body (e.g., {"fifi": "blabla"})
+        // safeUpdateData will be empty. We should let them know they sent bad data.
+        if (Object.keys(safeUpdateData).length === 0) {
+            return res.status(400).json({ error: "No valid fields provided for update" });
+        }
+        // ==========================================
+
+        // Update using ONLY the filtered, safe data
+        const updatedRestaurant = RestaurantModel.updateRestaurant(restaurantId, safeUpdateData);
 
         // Edge case: restaurant doesn't exist (model returned undefined)
         if (!updatedRestaurant) {

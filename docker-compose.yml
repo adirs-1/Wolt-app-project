@@ -20,6 +20,8 @@ services:
       - server
     stdin_open: true
     tty: true
+    profiles:
+      - donotstart
 
   # 3. Google Test Service (Exercise 2)
   tests:
