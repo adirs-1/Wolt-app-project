@@ -51,7 +51,7 @@ const RestaurantController = {
 
         // Assignment requirement: Return 201 Created with a Location header and empty body
         res.location(`/api/restaurants/${newRestaurant.id}`);
-        return res.status(201).send(); 
+        return res.status(201).send();
     },
 
     /**
@@ -83,24 +83,57 @@ const RestaurantController = {
     },
 
     /**
-     * @description Deletes a restaurant from the system
+     * @description Deletes a restaurant from the system and cascades deletion to all its products, syncing with the C++ server
      * @route DELETE /api/restaurants/:id
      * @param {Object} req - The Express request object
      * @param {Object} res - The Express response object
      * @returns {Object} 204 No Content on success, or 404 if not found
      */
-    deleteRestaurant: (req, res) => {
+    deleteRestaurant: async (req, res) => {
         const restaurantId = req.params.id;
         
-        // Delete the restaurant
-        const isDeleted = RestaurantModel.deleteRestaurant(restaurantId);
-        // Edge case: Edge case: restaurant doesn't exist (model returned undefined)
-        if (!isDeleted) {
+        // Edge case: check if restaurant exists before doing anything
+        const restaurant = RestaurantModel.getRestaurantById(restaurantId);
+        if (!restaurant) {
             return res.status(404).json({ error: "Restaurant not found" });
+        }
+
+        // Fetch all products belonging to this restaurant to process C++ deletions
+        const restaurantProducts = ProductModel.getProductsByRestaurantId(restaurantId);
+
+        for (const product of restaurantProducts) {
+            const productId = product.id;
+            
+            // Retrieve all users who viewed this specific product
+            const viewingUsers = ProductModel.getUsersWhoViewedProduct(productId);
+
+            if (viewingUsers.length > 0) {
+                // Translate the product ID to C++ format
+                const mappedProductId = TcpClientService.getMappedProductId(productId);
+
+                // Loop through each user and send a DELETE command to the C++ server
+                for (const userId of viewingUsers) {
+                    const mappedUserId = TcpClientService.getMappedUserId(userId);
+                    const commandString = `DELETE ${mappedUserId} ${mappedProductId}`;
+
+                    try {
+                        // Await ensures commands are sent sequentially
+                        await TcpClientService.sendCommand(commandString);
+                    } catch (error) {
+                        console.error(`Failed to delete product view history for user ${userId} in C++ server:`, error);
+                    }
+                }
+            }
+            
+            // Clean up the tracking memory in Node.js to prevent memory leaks
+            ProductModel.removeProductViewTracking(productId);
         }
 
         // Cascade: remove all products that belonged to this restaurant
         ProductModel.deleteProductsByRestaurantId(restaurantId);
+
+        // Delete the restaurant itself
+        RestaurantModel.deleteRestaurant(restaurantId);
 
         // Assignment requirement: Successful deletion returns 204 No Content
         return res.status(204).send();

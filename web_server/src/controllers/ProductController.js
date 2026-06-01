@@ -81,12 +81,13 @@ const ProductController = {
                 const mappedProductId = TcpClientService.getMappedProductId(productId);
 
                 // 2. Construct the exact command string required by Ex2 C++ server.
-                // NOTE: Change "POST" to whatever specific string our C++ server expects for a viewing action!
                 const commandString = `POST ${mappedUserId} ${mappedProductId}`;
 
                 // 3. Send the command and wait for the Promise to resolve
                 await TcpClientService.sendCommand(commandString);
                 
+                // Mark product as viewed, this is crucial so we know later who to delete the product from if the product is removed.
+                ProductModel.markProductAsViewed(productId, userId);
                 // (Optional) console.log("Successfully updated viewing history in C++ server");
             } catch (error) {
                 // 4. If the C++ server is down, we catch the error here so the Node server does not crash.
@@ -133,7 +134,7 @@ const ProductController = {
      * @param {Object} res - The Express response object
      * @returns {Object} 204 No Content on success, or 404 if not found
      */
-    deleteProduct: (req, res) => {
+    deleteProduct: async (req, res) => {
         const productId = req.params.pId;
 
         // Edge case: product doesn't exist, or belongs to a different restaurant than the URL
@@ -142,6 +143,33 @@ const ProductController = {
             return res.status(404).json({ error: "Product not found" });
         }
 
+        // 1. Retrieve all users who viewed this specific product
+        const viewingUsers = ProductModel.getUsersWhoViewedProduct(productId);
+
+        if (viewingUsers.length > 0) {
+            // Translate the product ID to C++ format once (since it's the same for all users)
+            const mappedProductId = TcpClientService.getMappedProductId(productId);
+
+            // 2. Loop through each user and send a DELETE command to the C++ server
+            for (const userId of viewingUsers) {
+                const mappedUserId = TcpClientService.getMappedUserId(userId);
+                const commandString = `DELETE ${mappedUserId} ${mappedProductId}`;
+
+                try {
+                    // We use await to ensure commands are sent sequentially to the C++ server
+                    await TcpClientService.sendCommand(commandString);
+                } catch (error) {
+                    // If one deletion fails (e.g. C++ server issue), we log it but continue the loop 
+                    // so we don't completely break the product deletion process
+                    console.error(`Failed to delete product view history for user ${userId} in C++ server:`, error);
+                }
+            }
+        }
+
+        // 3. Clean up the tracking memory in Node.js to prevent memory leaks
+        ProductModel.removeProductViewTracking(productId);
+        
+        // Delete from the local product list
         ProductModel.deleteProduct(productId);
 
         return res.status(204).send();
