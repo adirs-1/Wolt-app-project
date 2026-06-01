@@ -80,12 +80,15 @@ const ProductController = {
                 const mappedUserId = TcpClientService.getMappedUserId(userId);
                 const mappedProductId = TcpClientService.getMappedProductId(productId);
 
-                // 2. Construct the exact command string required by Ex2 C++ server.
-                const commandString = `POST ${mappedUserId} ${mappedProductId}`;
+                // 2. POST creates a new user in C++; PATCH adds products to an existing user
+                const isNewUser = !TcpClientService.isUserRegisteredInCpp(userId);
+                const command = isNewUser ? 'POST' : 'PATCH';
+                const commandString = `${command} ${mappedUserId} ${mappedProductId}`;
 
                 // 3. Send the command and wait for the Promise to resolve
                 await TcpClientService.sendCommand(commandString);
-                
+                if (isNewUser) TcpClientService.registerUserInCpp(userId);
+
                 // Mark product as viewed, this is crucial so we know later who to delete the product from if the product is removed.
                 ProductModel.markProductAsViewed(productId, userId);
                 // (Optional) console.log("Successfully updated viewing history in C++ server");

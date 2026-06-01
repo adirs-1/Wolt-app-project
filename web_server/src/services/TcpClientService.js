@@ -7,6 +7,9 @@ const userMap = new Map();
 const productMap = new Map();
 const productReverseMap = new Map();
 
+// Tracks which users have been registered in the C++ server via POST
+const cppRegisteredUsers = new Set();
+
 // Counters to assign the next available integer ID
 let userCounter = 1;
 let productCounter = 1;
@@ -57,6 +60,10 @@ const TcpClientService = {
         return productReverseMap.get(Number(mappedId));
     },
     
+    isUserRegisteredInCpp: (uuid) => cppRegisteredUsers.has(uuid),
+
+    registerUserInCpp: (uuid) => cppRegisteredUsers.add(uuid),
+
     /**
      * @description Sends a raw text command via TCP socket to the C++ server and waits for the response
      * @param {string} command - The command string to send (e.g., "1 1 5" for view product)
