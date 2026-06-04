@@ -48,7 +48,9 @@ const RestaurantController = {
             return res.status(400).json({ error: "Name is required" });
         }
 
-        const newRestaurant = RestaurantModel.createRestaurant({ name: data.name });
+        const createData = { name: data.name };
+        if (data.description !== undefined) createData.description = data.description;
+        const newRestaurant = RestaurantModel.createRestaurant(createData);
 
         // Assignment requirement: Return 201 Created with a Location header and empty body
         res.location(`/api/restaurants/${newRestaurant.id}`);
@@ -86,6 +88,9 @@ const RestaurantController = {
         }
         if (updateData.address !== undefined) {
             safeUpdateData.address = updateData.address;
+        }
+        if (updateData.description !== undefined) {
+            safeUpdateData.description = updateData.description;
         }
         // Edge case: If the client sent a completely irrelevant body (e.g., {"fifi": "blabla"})
         // safeUpdateData will be empty. We should let them know they sent bad data.

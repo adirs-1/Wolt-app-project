@@ -45,3 +45,6 @@
 .DS_Store
 /.DS_Store
 test_flow.js
+test_api.js
+package-lock.json
+node_modules/
