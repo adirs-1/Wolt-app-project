@@ -116,6 +116,8 @@ When an authenticated user views a product (`GET /api/restaurants/:id/products/:
 
 User UUIDs and product UUIDs are mapped to stable integers for C++ compatibility. If the C++ server is unreachable, the error is caught silently and the product details are still returned to the client normally.
 
+When a NON authenticated user views a product (`GET /api/restaurants/:id/products/:pId` ), the Node.js server DOESN'T open a TCP socket to the C++ server. The Node.js server just returns the product's JSON without adding the user to user_views.txt file. 
+
 ---
 
 ### Supported Commands on C++ server
