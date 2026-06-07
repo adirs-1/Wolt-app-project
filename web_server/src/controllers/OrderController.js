@@ -117,10 +117,8 @@ const OrderController = {
         OrderModel.deleteOrder(orderId);
         
         return res.status(204).send();
-    },
-
-    func: () => {
     }
+    
 };
 
 module.exports = OrderController;
