@@ -1,6 +1,13 @@
 const express = require('express');
-const app = express();
-const port = 3000;
+const path    = require('path');
+const app     = express();
+const port    = 3000;
+
+// Serve the compiled React app from frontend/build.
+// Must come BEFORE express.json() and all API routes so the root path
+// returns index.html instead of hitting the 404 handler.
+const buildPath = path.join(__dirname, '../../frontend/build');
+app.use(express.static(buildPath));
 
 // Parse incoming JSON requests
 app.use(express.json());
@@ -38,5 +45,8 @@ app.listen(port, () => {
     //console.log(`Web server listening on port ${port}`);
 });
 
-// Mount the deafult path to return JSON and not HTML
-app.use((req, res) => res.status(404).json({ error: "Not found" }));
+// Catch-all: return index.html for any non-API path so React Router works.
+// This must be the LAST route.
+app.get('*', (req, res) => {
+    res.sendFile(path.join(buildPath, 'index.html'));
+});
