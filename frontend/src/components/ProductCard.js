@@ -1,11 +1,12 @@
 import React from 'react';
+import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
 
 // Displays one menu item.
 // onAddToCart — called with the full product object.
 // onEdit / onDelete — optional; only shown when passed (logged-in manager).
 export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) {
   const { name, description, price, imageUrl } = product;
-  const userId = localStorage.getItem('userId');
+  const userId = getUserIdFromToken();
 
   const formattedPrice = price !== undefined && price !== null
     ? `₪${Number(price).toFixed(2)}`

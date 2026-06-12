@@ -11,42 +11,36 @@ import HomePage            from './pages/HomePage';
 import RestaurantMenuPage  from './pages/RestaurantMenuPage';
 import SearchResultsPage   from './pages/SearchResultsPage';
 import OrderHistoryPage    from './pages/OrderHistoryPage';
-
-// ─── STUB PAGES ─────────────────────────────────────────────────────────────
-// itay will delete these two stubs and add the real Login / Register pages.
-function LoginPageStub() {
-  return (
-    <div style={{ textAlign: 'center', padding: '80px 24px', color: 'var(--text-secondary)' }}>
-      <h2 style={{ color: 'var(--text-primary)' }}>Login Page</h2>
-      <p>itay implements this.</p>
-    </div>
-  );
-}
-function RegisterPageStub() {
-  return (
-    <div style={{ textAlign: 'center', padding: '80px 24px', color: 'var(--text-secondary)' }}>
-      <h2 style={{ color: 'var(--text-primary)' }}>Register Page</h2>
-      <p>itay implements this.</p>
-    </div>
-  );
-}
-// ─────────────────────────────────────────────────────────────────────────────
-
-// Redirects to /login when the user is not authenticated.
+import Login from './components/Login';
+import Register from './components/Register';
+import { getUserFromToken } from './utils/auth';
+ 
+/**
+ * @description A wrapper component that protects private routes.
+ * It now checks for the secure JWT token Redirects to /login when the user is not authenticated.
+ */
 function ProtectedRoute({ children }) {
-  const userId = localStorage.getItem('userId');
-  return userId ? children : <Navigate to="/login" replace />;
+  // Retrieve the secure token from local storage  
+  const token = localStorage.getItem('jwt_token');
+  // If the token exists, render the page. Otherwise, redirect to login.
+  return token ? children : <Navigate to="/login" replace />;
 }
 
 // ─── TOP NAV ─────────────────────────────────────────────────────────────────
-// itay will replace this with their full TopMenu component.
-// It already wires the theme toggle and search so both persons can see it work.
+/**
+ * @description The top navigation bar of the application. 
+ * Integrated with JWT logic for conditional rendering of auth buttons.
+ */
 function TopNav({ theme, onToggleTheme }) {
   const navigate  = useNavigate();
   const searchRef = useRef(null);      // useRef: focuses the input on '/' keypress
-  const user      = JSON.parse(localStorage.getItem('user') || 'null');
-  const userId    = localStorage.getItem('userId');
+  const user = getUserFromToken();
+  // If 'user' exists, it means the token exists and is valid
+  const token = localStorage.getItem('jwt_token'); // Determine if the user is logged in by checking the JWT token
 
+  /**
+   * @description Handles the search bar submission on Enter key
+   */
   function handleSearch(e) {
     if (e.key === 'Enter') {
       const q = e.target.value.trim();
@@ -54,9 +48,18 @@ function TopNav({ theme, onToggleTheme }) {
     }
   }
 
+  /**
+   * @description Logs the user out by clearing all auth data from memory
+   */
   function handleLogout() {
+    // Clear our secure token
+    localStorage.removeItem('jwt_token');
+    
+    // Clear the teammate's legacy variables to prevent bugs
     localStorage.removeItem('userId');
     localStorage.removeItem('user');
+    
+    // Redirect to login page
     navigate('/login');
   }
 
@@ -77,7 +80,8 @@ function TopNav({ theme, onToggleTheme }) {
       </div>
 
       <div className="nav-right">
-        {userId && (
+        {/* Show "My Orders" only if the secure token exists */}
+        {token && (
           <span className="nav-orders-link" onClick={() => navigate('/orders')}>
             My Orders
           </span>
@@ -87,7 +91,8 @@ function TopNav({ theme, onToggleTheme }) {
           {theme === 'dark' ? '☀️' : '🌙'}
         </button>
 
-        {userId ? (
+        {/* If token exists show Avatar and Logout, otherwise show Login/Register */}
+        {token ? (
           <>
             <div className="nav-avatar" title={user?.name || 'User'}>
               {user?.imageUrl
@@ -99,7 +104,7 @@ function TopNav({ theme, onToggleTheme }) {
         ) : (
           <>
             <button className="nav-btn" onClick={() => navigate('/login')}>Log in</button>
-            <button className="nav-btn filled" onClick={() => navigate('/register')}>Register</button>
+            <button className="nav-btn filled" onClick={() => navigate('/register')}>Sign up</button>
           </>
         )}
       </div>
@@ -107,11 +112,16 @@ function TopNav({ theme, onToggleTheme }) {
   );
 }
 // ─────────────────────────────────────────────────────────────────────────────
-
+/**
+ * @description The root application component managing theme and routing
+ */
 export default function App() {
   const savedTheme = localStorage.getItem('theme') || 'dark';
   const [theme, setTheme] = useState(savedTheme);
 
+/**
+   * @description Toggles between light and dark themes
+   */
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
@@ -129,13 +139,16 @@ export default function App() {
           <Route path="/"                element={<HomePage />} />
           <Route path="/restaurants/:id" element={<RestaurantMenuPage />} />
           <Route path="/search"          element={<SearchResultsPage />} />
+          {/* Protected route for orders */}
           <Route path="/orders"          element={
             <ProtectedRoute><OrderHistoryPage /></ProtectedRoute>
           } />
 
-          {/*  itay replaces these two routes with real components */}
-          <Route path="/login"    element={<LoginPageStub />} />
-          <Route path="/register" element={<RegisterPageStub />} />
+          <Route path="/login"    element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          {/* Bridge route: If our Login redirects to /home, send it to / */}
+          <Route path="/home" element={<Navigate to="/" replace />} />
 
           {/* Catch-all */}
           <Route path="*" element={<Navigate to="/" replace />} />

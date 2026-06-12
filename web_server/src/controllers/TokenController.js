@@ -39,7 +39,8 @@ const TokenController = {
         // If credentials are correct, generate a JWT
         // The payload contains the user's ID
         const payload = {
-            id: user.id
+            id: user.id,
+            name: user.name
         };
 
         // Access the secret key securely from the environment variables

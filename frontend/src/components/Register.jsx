@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 // Importing the routing tools from react-router-dom
 import { useNavigate, Link } from 'react-router-dom';
+// Importing our custom API utility for making backend requests
+import api from '../api/api';
 /**
  * @description Renders the User Registration form, validates input, and sends data to the Node.js API.
  * @returns {JSX.Element} The HTML markup for the registration screen
@@ -74,13 +76,7 @@ const Register = () => {
 
         try {
             // Sending the data to the Node.js server
-            const response = await fetch('http://localhost:8000/api/users', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(dataToSend)
-            });
+            const response = await api.post('/api/users', dataToSend);
 
             // If the server returns a 400 status code (e.g. email exists)
             if (!response.ok) {

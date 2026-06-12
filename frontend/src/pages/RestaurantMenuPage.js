@@ -4,6 +4,7 @@ import ProductCard   from '../components/ProductCard';
 import Cart          from '../components/Cart';
 import ProductModal  from '../components/ProductModal';
 import api           from '../api/api';
+import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
 
 export default function RestaurantMenuPage() {
   const { id }       = useParams();
@@ -20,7 +21,7 @@ export default function RestaurantMenuPage() {
   // useRef: scroll to cart sidebar when the first item is added
   const cartRef = useRef(null);
 
-  const userId = localStorage.getItem('userId');
+  const userId = getUserIdFromToken();
 
   // ── Fetch restaurant info + menu on mount ─────────────────────────────────
   useEffect(() => {

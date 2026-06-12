@@ -1,9 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
 
 export default function RestaurantCard({ restaurant, onEdit, onDelete }) {
   const navigate = useNavigate();
-  const userId   = localStorage.getItem('userId');
+  // Extract the userId from the JWT token instead of raw localStorage
+  const userId = getUserIdFromToken();
   const { id, name, description, imageUrl, category } = restaurant;
 
   function handleClick() {

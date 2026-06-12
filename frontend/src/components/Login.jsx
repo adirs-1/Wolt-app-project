@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate , Link} from 'react-router-dom';
+import api from '../api/api'; // Importing our custom API utility for making backend requests
 /**
  * @description Renders the Login form, authenticates the user, and stores the JWT in localStorage.
  * @returns {JSX.Element} The HTML markup for the login screen
@@ -51,13 +52,7 @@ const Login = () => {
 
         try {
             // Sending credentials to the Node.js server to get a token
-            const response = await fetch('http://localhost:8000/api/tokens', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(credentials)
-            });
+            const response = await api.post('/api/tokens', credentials);
 
             // If the server rejected the credentials (401, 404, 400)
             if (!response.ok) {
