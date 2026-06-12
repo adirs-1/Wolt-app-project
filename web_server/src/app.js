@@ -1,13 +1,17 @@
 const express = require('express');
+const cors = require('cors');
 const path    = require('path');
 const app     = express();
-const port    = 3000;
+const port    = 5000;
 
 // Serve the compiled React app from frontend/build.
 // Must come BEFORE express.json() and all API routes so the root path
 // returns index.html instead of hitting the 404 handler.
 const buildPath = path.join(__dirname, '../../frontend/build');
 app.use(express.static(buildPath));
+
+// This allows communication between React (3000) and Server (5000)
+app.use(cors());
 
 // Parse incoming JSON requests
 app.use(express.json());

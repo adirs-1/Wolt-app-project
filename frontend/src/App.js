@@ -144,3 +144,57 @@ export default function App() {
     </Router>
   );
 }
+// import React from 'react';
+// // Importing the routing components from the library
+// import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+
+// import Register from './components/Register'; // Importing the Register component we built earlier
+// import Login from './components/Login';
+// import HomePage from './components/HomePage';
+// import ProtectedRoute from './components/ProtectedRoute';
+// import Header from './components/Header';
+// /**
+//  * @description The root component of the React application. It acts as the main container.
+//  * @returns {JSX.Element} The main layout and active screens of the app
+//  */
+// const App = () => {
+// return (
+//         // BrowserRouter wraps our app and gives it the ability to read the URL
+//         <BrowserRouter>
+//         <div className="bg-body text-body min-vh-100">
+//             {/* Place the Header BEFORE the Routes. This ensures the Header is always visible on every screen. */}
+//             <Header />
+//             {/* Routes acts like a switchboard. It looks at all the Route children and picks the one that matches the URL */}
+//             <Routes>
+//                 {/* When the URL ends with /login, render the Login component */}
+//                 <Route path="/login" element={<Login />} />
+                
+//                 {/* When the URL ends with /register, render the Register component */}
+//                 <Route path="/register" element={<Register />} />
+                
+//                 {/* The Home route is now PROTECTED. 
+//                   We wrap the HomePage inside the ProtectedRoute. 
+//                 */}
+//                 <Route 
+//                     path="/home" 
+//                     element={
+//                         <ProtectedRoute>
+//                             <HomePage />
+//                         </ProtectedRoute>
+//                     } 
+//                 />
+
+//                 {/* Default route changed: If going to root (/), send to /home instead of login. 
+//                     The ProtectedRoute will decide if they actually get to see home, or get kicked to login. */}
+//                 <Route path="/" element={<Navigate to="/home" />} />
+                
+//                 <Route path="*" element={<Navigate to="/login" />} />
+//                 {/* Catch-all route: If the user types a URL that doesn't exist, redirect to login (or a 404 page) */}
+//                 <Route path="*" element={<Navigate to="/login" />} />
+//             </Routes>
+//         </div>
+//         </BrowserRouter>
+//     );
+// };
+
+// export default App;

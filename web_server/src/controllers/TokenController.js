@@ -1,8 +1,17 @@
 const UserModel = require('../models/UserModel');
+const jwt = require('jsonwebtoken'); // For JST
+
+// A secret key used to sign the JWT. 
+// In a real production app, this should be in a .env file, not hardcoded!
+// Load the environment variables from the .env file into process.env
+require('dotenv').config();
 
 const TokenController = {
-    /**
-     * @description Handles user login by verifying credentials and returning the user ID
+/**
+     * @description Handles user login by verifying credentials and returning a signed JWT
+     * @param {Object} req - The Express request object containing the user credentials in the body
+     * @param {Object} res - The Express response object used to return the status and the token
+     * @returns {Object} JSON response containing the generated JWT or an error message
      */
     login: (req, res) => {
         // The data the user entered
@@ -26,8 +35,21 @@ const TokenController = {
         if (user.password !== credentials.password) {
             return res.status(401).json({ error: "Incorrect password" });
         }
-        // Return the id
-        return res.status(200).json({ id: user.id });
+
+        // If credentials are correct, generate a JWT
+        // The payload contains the user's ID
+        const payload = {
+            id: user.id
+        };
+
+        // Access the secret key securely from the environment variables
+        const secretKey = process.env.JWT_SECRET;
+
+        // Sign the token with our secret key and set it to expire in 24 hours
+        const token = jwt.sign(payload, secretKey, { expiresIn: '24h' });
+
+        // Return the JWT to the client instead of the raw ID
+        return res.status(200).json({ token: token });
     }
 };
 module.exports = TokenController;

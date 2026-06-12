@@ -31,14 +31,25 @@ services:
     profiles:
       - donotstart
 
- # 4. Node.js MVC Web Server (Exercise 3 - New!)
+# 4. Node.js MVC Web Server (Backend)
   web:
     build: ./web_server
     container_name: web_container
     ports:
-      - "3000:3000"
-    depends_on:
-      - server
+      - "8000:5000"
     environment:
       - CPP_HOST=server
       - CPP_PORT=8080
+    env_file:
+      - ./web_server/.env
+
+  # 5. React Frontend
+  frontend:
+    build: ./frontend
+    container_name: frontend_container
+    ports:
+      - "3000:3000"
+    depends_on:
+      - web
+    volumes:
+      - ./frontend/src:/app/src # Create a bridge for live-reloading code changes
