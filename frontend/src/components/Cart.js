@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/api';
+import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
 
 // Cart sidebar shown alongside the restaurant menu.
 // Props:
@@ -15,7 +16,7 @@ export default function Cart({ cart, restaurantId, onUpdateQty, onClearCart }) {
   const orderBtnRef             = useRef(null);   // useRef: scroll into view after adding first item
   const navigate                = useNavigate();
 
-  const userId    = localStorage.getItem('userId');
+  const userId = getUserIdFromToken();
   const totalQty  = cart.reduce((s, i) => s + i.quantity, 0);
   const totalPrice = cart.reduce((s, i) => s + i.price * i.quantity, 0);
 

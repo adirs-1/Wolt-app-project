@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import RestaurantCard   from '../components/RestaurantCard';
 import RestaurantModal  from '../components/RestaurantModal';
 import api              from '../api/api';
+import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
 
 const CATEGORIES = ['All', 'Pizza', 'Sushi', 'Burgers', 'Salads', 'Asian', 'Desserts', 'Vegan', 'Mexican', 'Italian', 'Other'];
 
@@ -16,7 +17,8 @@ export default function HomePage() {
   // useRef: scroll the active category button into view automatically
   const categoryBarRef = useRef(null);
 
-  const userId = localStorage.getItem('userId');
+  // Extract the secure userId from our JWT token instead of raw localStorage
+  const userId = getUserIdFromToken();
 
   // ── Fetch all restaurants when the page first mounts ──────────────────────
   useEffect(() => {
