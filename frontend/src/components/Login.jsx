@@ -81,47 +81,35 @@ const Login = () => {
 
 return (
         <div className="container mt-5">
-            <h2>Login to Wolt</h2>
-            
-            {error && <div className="alert alert-danger">{error}</div>}
-            
-            <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                    <label className="form-label">Email</label>
-                    <input 
-                        type="email" 
-                        className="form-control" 
-                        name="email" 
-                        value={credentials.email} 
-                        onChange={handleChange} 
-                    />
-                </div>
+            {/* NEW: Centering wrapper with a maximum width for an elegant look */}
+            <div style={{ maxWidth: '500px', margin: '0 auto' }}>
+                <h2 className="text-center mb-4">Login to Wolt</h2>
+                
+                {error && <div className="alert alert-danger">{error}</div>}
+                
+                <form onSubmit={handleSubmit}>
+                    <div className="mb-3">
+                        <label className="form-label">Email</label>
+                        <input type="email" className="form-control" name="email" value={credentials.email} onChange={handleChange} />
+                    </div>
 
-                <div className="mb-3">
-                    <label className="form-label">Password</label>
-                    <input 
-                        type="password" 
-                        className="form-control" 
-                        name="password" 
-                        value={credentials.password} 
-                        onChange={handleChange} 
-                    />
-                </div>
+                    <div className="mb-4">
+                        <label className="form-label">Password</label>
+                        <input type="password" className="form-control" name="password" value={credentials.password} onChange={handleChange} />
+                    </div>
 
-                {/* Using Bootstrap's d-grid to make the button take full width for better UI */}
-                <div className="d-grid mb-3">
-                    <button type="submit" className="btn btn-success">Login</button>
-                </div>
+                    <div className="d-grid mb-3">
+                        <button type="submit" className="btn btn-success">Login</button>
+                    </div>
 
-                {/* The new section: A link to the Register page */}
-                <div className="text-center mt-3">
-                    <span>Don't have an account? </span>
-                    {/* Link component safely routes to /register without reloading the browser */}
-                    <Link to="/register" className="text-primary text-decoration-none fw-bold">
-                        Sign up here
-                    </Link>
-                </div>
-            </form>
+                    <div className="text-center mt-3">
+                        <span style={{ color: 'var(--text-secondary)' }}>Don't have an account? </span>
+                        <Link to="/register" className="text-primary text-decoration-none fw-bold">
+                            Sign up here
+                        </Link>
+                    </div>
+                </form>
+            </div>
         </div>
     );
 };

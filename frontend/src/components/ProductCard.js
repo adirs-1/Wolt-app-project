@@ -1,12 +1,13 @@
 import React from 'react';
-import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
+import { getUserFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
 
 // Displays one menu item.
 // onAddToCart — called with the full product object.
 // onEdit / onDelete — optional; only shown when passed (logged-in manager).
 export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) {
   const { name, description, price, imageUrl } = product;
-  const userId = getUserIdFromToken();
+  const currentUser = getUserFromToken();
+  const isOwner = currentUser && currentUser.role === 'owner';
 
   const formattedPrice = price !== undefined && price !== null
     ? `₪${Number(price).toFixed(2)}`
@@ -15,7 +16,6 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
   return (
     <div className="product-card">
 
-      {/* ── Text info ── */}
       <div className="product-card-info">
         <div className="product-card-name">{name}</div>
         {description && (
@@ -24,13 +24,11 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
         <div className="product-card-price">{formattedPrice}</div>
       </div>
 
-      {/* ── Image ── */}
       {imageUrl
         ? <img src={imageUrl} alt={name} className="product-card-img" />
         : <div className="product-card-img-placeholder">🍴</div>
       }
 
-      {/* ── Actions ── */}
       <div className="product-card-actions">
         <button
           className="add-to-cart-btn"
@@ -40,11 +38,11 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
           +
         </button>
 
-        {/* Edit / Delete only for logged-in users when handlers are provided */}
-        {userId && onEdit && (
+        {/* ROLE-BASED ACCESS: Edit / Delete only for owners when handlers are provided */}
+        {isOwner && onEdit && (
           <button className="card-icon-btn edit" onClick={() => onEdit(product)} title="Edit">✏️</button>
         )}
-        {userId && onDelete && (
+        {isOwner && onDelete && (
           <button className="card-icon-btn delete" onClick={() => onDelete(product.id)} title="Delete">🗑️</button>
         )}
       </div>

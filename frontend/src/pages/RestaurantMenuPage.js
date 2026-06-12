@@ -4,7 +4,7 @@ import ProductCard   from '../components/ProductCard';
 import Cart          from '../components/Cart';
 import ProductModal  from '../components/ProductModal';
 import api           from '../api/api';
-import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
+import { getUserFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
 
 export default function RestaurantMenuPage() {
   const { id }       = useParams();
@@ -21,7 +21,7 @@ export default function RestaurantMenuPage() {
   // useRef: scroll to cart sidebar when the first item is added
   const cartRef = useRef(null);
 
-  const userId = getUserIdFromToken();
+  const currentUser = getUserFromToken();
 
   // ── Fetch restaurant info + menu on mount ─────────────────────────────────
   useEffect(() => {
@@ -139,32 +139,35 @@ export default function RestaurantMenuPage() {
     );
   }
 
-  const { name, description, imageUrl } = restaurant || {};
+  //const { name, description, imageUrl } = restaurant || {};
+  if (loading) return <div className="container mt-4">Loading menu…</div>;
+  if (error)   return <div className="container mt-4 alert-danger">{error}</div>;
+  if (!restaurant) return <div className="container mt-4">Restaurant not found.</div>;
+
+  // Helper variable to check if the user is a restaurant owner
+  const isOwner = currentUser && currentUser.role === 'owner';
 
   return (
-    <div className="restaurant-menu-page">
-
-      {/* ── Hero banner ── */}
-      <div className="restaurant-hero">
-        {imageUrl && <img src={imageUrl} alt={name} />}
-        <div className="restaurant-hero-overlay" />
-        <button className="back-btn" onClick={() => navigate('/')}>← Back</button>
-        <div className="restaurant-hero-info">
-          <div className="restaurant-hero-name">{name}</div>
-          {description && <div className="restaurant-hero-desc">{description}</div>}
+    <div className="container">
+      {/* HEADER */}
+      <div className="restaurant-header">
+        {restaurant.imageUrl ? (
+          <img src={restaurant.imageUrl} alt={restaurant.name} className="restaurant-header-img" />
+        ) : (
+          <div className="restaurant-header-img-placeholder">🍽️</div>
+        )}
+        <div className="restaurant-header-content">
+          <h1>{restaurant.name}</h1>
+          <p>{restaurant.description}</p>
         </div>
       </div>
 
-      {/* ── Main layout: menu list + cart sidebar ── */}
       <div className="menu-layout">
-
-        {/* LEFT: Products */}
-        <div>
-          {error && <div className="alert-banner alert-danger">{error}</div>}
-
-          <div className="menu-section-title">
-            Menu
-            {userId && (
+        <div className="menu-main">
+          {/* Added Bootstrap flexbox classes to push the title left and button right */}
+          <div className="menu-section-header d-flex justify-content-between align-items-center mb-4">
+            <h2 className="mb-0">Menu</h2>
+            {isOwner && (
               <button
                 className="add-product-btn"
                 onClick={() => { setEditingProduct(null); setShowProductModal(true); }}
@@ -177,7 +180,7 @@ export default function RestaurantMenuPage() {
           {products.length === 0 ? (
             <div className="empty-state" style={{ padding: '40px 0' }}>
               <h3>No items yet</h3>
-              <p>{userId ? 'Click "Add item" to build the menu.' : 'This restaurant has no menu items yet.'}</p>
+              <p>{isOwner ? 'Click "Add item" to build the menu.' : 'This restaurant has no menu items yet.'}</p>
             </div>
           ) : (
             <div className="products-list">
@@ -186,15 +189,15 @@ export default function RestaurantMenuPage() {
                   key={p.id}
                   product={p}
                   onAddToCart={addToCart}
-                  onEdit={userId ? handleEditProduct   : null}
-                  onDelete={userId ? handleDeleteProduct : null}
+                  /* Pass edit/delete handlers ONLY if the user is an owner */
+                  onEdit={isOwner ? handleEditProduct : null}
+                  onDelete={isOwner ? handleDeleteProduct : null}
                 />
               ))}
             </div>
           )}
         </div>
 
-        {/* RIGHT: Cart — ref attached so we can scroll to it */}
         <div ref={cartRef}>
           <Cart
             cart={cart}
@@ -205,7 +208,6 @@ export default function RestaurantMenuPage() {
         </div>
       </div>
 
-      {/* Product create / edit modal */}
       {showProductModal && (
         <ProductModal
           product={editingProduct}

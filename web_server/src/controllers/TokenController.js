@@ -40,7 +40,8 @@ const TokenController = {
         // The payload contains the user's ID
         const payload = {
             id: user.id,
-            name: user.name
+            name: user.name,
+            role: user.role || 'regular'
         };
 
         // Access the secret key securely from the environment variables

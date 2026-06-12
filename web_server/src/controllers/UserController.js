@@ -1,4 +1,6 @@
 const UserModel = require('../models/UserModel');
+// We must import jsonwebtoken to generate a token upon successful registration
+const jwt = require('jsonwebtoken');
 
 const UserController = {
     /**
@@ -8,33 +10,60 @@ const UserController = {
         // The data of the user in JSON format
         const userData = req.body;
 
-        // Check if there is no name
-        if(!userData.name) {
-            return res.status(400).json({ error: "Name is required" });
+        // Validation 1: Check if any mandatory field is missing (Security check)
+        if (!userData.name || !userData.email || !userData.password || !userData.phone || !userData.imageUrl) {
+            return res.status(400).json({ error: "All fields are required, including Image." });
         }
-        // Check if there is no email
-        if(!userData.email) {
-            return res.status(400).json({ error: "Email is required" });
+
+        // Validation 2: Email format validation using Regex on the server
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(userData.email)) {
+            return res.status(400).json({ error: "Invalid email format." });
         }
-        // Check if there is no password
-        if(!userData.password) {
-            return res.status(400).json({ error: "Password is required" });
+
+        // Validation 3: Password complexity validation on the server
+        const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+        if (!passwordRegex.test(userData.password)) {
+            return res.status(400).json({ error: "Password must be at least 8 characters long and contain a mix of letters and numbers." });
         }
-        // Check if there is no Phone
-        if(!userData.phone) {
-            return res.status(400).json({ error: "Phone is required" });
+        // Security validation for the 'role' field. 
+        // Prevents attackers from sending a custom role like 'admin'.
+        if (userData.role && !['regular', 'owner'].includes(userData.role)) {
+            return res.status(400).json({ error: "Invalid account type." });
         }
-        // Check if a user with the same email already exists:
+
+        // If no role is provided (e.g. from an old client), default to 'regular'.
+        userData.role = userData.role || 'regular';
+
+        // Validation 4: Check if a user with the same email already exists
         const existingUser = UserModel.findUserByUserEmail(userData.email);
         if (existingUser) {
-            return res.status(400).json({ error: "User with this email already exists" });
+            return res.status(400).json({ error: "User with this email already exists." });
         }
 
         // If everything is valid we create user (using the function inside modles)
         const newUser = UserModel.createUser(userData);
         // Strip password before sending response
         const { password, ...safeUser } = newUser;
-        return res.status(201).json(safeUser);
+        // --- Auto-Login Logic ---
+        // Create the payload for the JWT using the new user's generated ID and Name
+        const payload = {
+            id: newUser.id,
+            name: newUser.name,
+            role: newUser.role
+        };
+
+        // Access the secret key from the Docker environment variables
+        const secretKey = process.env.JWT_SECRET;
+
+        // Generate the token valid for 24 hours
+        const token = jwt.sign(payload, secretKey, { expiresIn: '24h' });
+
+        // Return 201 Created status, the stripped user object, AND the login token
+        return res.status(201).json({ 
+            user: safeUser, 
+            token: token 
+        });
     },
 
     /**

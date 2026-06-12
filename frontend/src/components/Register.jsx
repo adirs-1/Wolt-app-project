@@ -8,18 +8,40 @@ import api from '../api/api';
  * @returns {JSX.Element} The HTML markup for the registration screen
  */
 const Register = () => {
-    
+    // Check if a user is already logged in securely
+    const existingToken = localStorage.getItem('jwt_token');
+    const navigate = useNavigate();
+
     // The state memory holding the user's input
     const [formData, setFormData] = useState({
         name: '',
         email: '',
         password: '',
         phone: '',
-        confirmPassword: ''
+        confirmPassword: '',
+        imageUrl: '',
+        // The user's role. Defaults to 'regular' (customer)
+        role: 'regular'
     });
 
     // The state memory holding error messages for the user
     const [error, setError] = useState('');
+
+    // State to track if our custom dropdown is open or closed
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    // Early return if user is already authenticated
+    if (existingToken) {
+        return (
+            <div className="container mt-5 text-center">
+                <h2>You already signed up</h2>
+                <p className="text-muted">You are currently logged into the system.</p>
+                <button className="btn btn-primary mt-3" onClick={() => navigate('/')}>
+                    Go to Home Page
+                </button>
+            </div>
+        );
+    }
 
     /**
      * @description Updates the formData state whenever the user types in an input field.
@@ -48,18 +70,28 @@ const Register = () => {
         setError('');
 
         // Validation 1: Check if any field is completely empty
-        if (!formData.name || !formData.email || !formData.password || !formData.phone || !formData.confirmPassword) {
+        if (!formData.name || !formData.email || !formData.password || !formData.phone || !formData.confirmPassword || !formData.imageUrl) {
             setError('All fields are mandatory.');
             return;
         }
 
-        // Validation 2: Check if password is at least 8 characters long
-        if (formData.password.length < 8) {
-            setError('Password must be at least 8 characters long.');
+        // Validation 2: Email format check using Regular Expression (Regex)
+        // Must contain characters before and after '@', and a valid domain with '.'
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.email)) {
+            setError('Please enter a valid email address (must contain @ and a domain like .com).');
             return;
         }
 
-        // Validation 3: Check if password matches the confirmation password
+        // Validation 3: Password complexity check using Regex
+        // Must be at least 8 characters, contain at least one letter and one number
+        const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+        if (!passwordRegex.test(formData.password)) {
+            setError('Password must be at least 8 characters long and contain a mix of letters and numbers.');
+            return;
+        }
+
+        // Validation 4: Check if password matches the confirmation password
         if (formData.password !== formData.confirmPassword) {
             setError('Passwords do not match.');
             return;
@@ -71,7 +103,9 @@ const Register = () => {
             name: formData.name,
             email: formData.email,
             password: formData.password,
-            phone: formData.phone
+            phone: formData.phone,
+            imageUrl: formData.imageUrl,
+            role: formData.role
         };
 
         try {
@@ -87,8 +121,16 @@ const Register = () => {
 
             // Success! The server returned 201 Created
             const successData = await response.json();
-            console.log('Server created user successfully:', successData);
-            alert('Registration Successful! Welcome to Wolt.');
+            // Auto-login infrastructure
+            // If the server returns a token, save it and navigate to the home page seamlessly
+            if (successData.token) {
+                localStorage.setItem('jwt_token', successData.token);
+                navigate('/');
+            } else {
+                // Fallback route: If server doesn't send a token yet, redirect to login
+                alert('Registration Successful! Please login.');
+                navigate('/login');
+            }
 
         } catch (err) {
             // Network error (Server is down or not responding)
@@ -98,79 +140,121 @@ const Register = () => {
 
 return (
         <div className="container mt-5">
-            <h2>Sign up to Wolt</h2>
-            
-            {error && <div className="alert alert-danger">{error}</div>}
-            
-            <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                    <label className="form-label">Full Name</label>
-                    <input 
-                        type="text" 
-                        className="form-control" 
-                        name="name" 
-                        value={formData.name} 
-                        onChange={handleChange} 
-                    />
-                </div>
+            <div style={{ maxWidth: '500px', margin: '0 auto' }}>
+                <h2 className="text-center mb-4">Sign up to Wolt</h2>
                 
-                <div className="mb-3">
-                    <label className="form-label">Email</label>
-                    <input 
-                        type="email" 
-                        className="form-control" 
-                        name="email" 
-                        value={formData.email} 
-                        onChange={handleChange} 
-                    />
-                </div>
+                {error && <div className="alert alert-danger">{error}</div>}
+                
+                <form onSubmit={handleSubmit}>
+                    <div className="mb-3">
+                        <label className="form-label">Full Name <span className="text-danger">*</span></label>
+                        <input type="text" className="form-control" name="name" value={formData.name} onChange={handleChange} />
+                    </div>
+                    
+                    <div className="mb-3">
+                        <label className="form-label">Email <span className="text-danger">*</span></label>
+                        <input type="email" className="form-control" name="email" value={formData.email} onChange={handleChange} />
+                        <div className="form-text" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                            Must contain an '@' symbol and a valid domain.
+                        </div>
+                    </div>
 
-                <div className="mb-3">
-                    <label className="form-label">Password</label>
-                    <input 
-                        type="password" 
-                        className="form-control" 
-                        name="password" 
-                        value={formData.password} 
-                        onChange={handleChange} 
-                    />
-                </div>
+                    <div className="mb-3">
+                        <label className="form-label">Password <span className="text-danger">*</span></label>
+                        <input type="password" className="form-control" name="password" value={formData.password} onChange={handleChange} />
+                        <div className="form-text" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                            At least 8 characters, combining letters and numbers.
+                        </div>
+                    </div>
 
-                <div className="mb-3">
-                    <label className="form-label">Confirm Password</label>
-                    <input 
-                        type="password" 
-                        className="form-control" 
-                        name="confirmPassword" 
-                        value={formData.confirmPassword} 
-                        onChange={handleChange} 
-                    />
-                </div>
+                    <div className="mb-3">
+                        <label className="form-label">Confirm Password <span className="text-danger">*</span></label>
+                        <input type="password" className="form-control" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} />
+                    </div>
 
-                <div className="mb-3">
-                    <label className="form-label">Phone Number</label>
-                    <input 
-                        type="text" 
-                        className="form-control" 
-                        name="phone" 
-                        value={formData.phone} 
-                        onChange={handleChange} 
-                    />
-                </div>
+                    <div className="mb-3">
+                        <label className="form-label">Phone Number <span className="text-danger">*</span></label>
+                        <input type="text" className="form-control" name="phone" value={formData.phone} onChange={handleChange} />
+                    </div>
 
-                {/* Making the register button full-width like the login button */}
-                <div className="d-grid mb-3">
-                    <button type="submit" className="btn btn-primary">Sign up</button>
-                </div>
+                    <div className="mb-3">
+                        <label className="form-label">Image URL <span className="text-danger">*</span></label>
+                        <input type="text" className="form-control" name="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/my-avatar.jpg" />
+                    </div>
 
-                {/* 4. The new link section allowing navigation back to Login */}
-                <div className="text-center mt-3">
-                    <span>Already have an account? </span>
-                    <Link to="/login" className="text-primary text-decoration-none fw-bold">
-                        Login here
-                    </Link>
-                </div>
-            </form>
+                    {/* NEW: Elegant Custom Dropdown replacing the native <select> */}
+                    <div className="mb-4">
+                        <label className="form-label">Account Type <span className="text-danger">*</span></label>
+                        
+                        {/* Wrapper with relative positioning so the dropdown floats exactly below it */}
+                        <div className="position-relative">
+                            
+                            {/* The "Fake" Input Field */}
+                            <div 
+                                className={`form-control d-flex justify-content-between align-items-center ${isDropdownOpen ? 'border-primary' : ''}`}
+                                style={{ cursor: 'pointer', userSelect: 'none' }}
+                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                            >
+                                <span>
+                                    {formData.role === 'regular' 
+                                        ? '👤 Regular User (I want to order food)' 
+                                        : '🏪 Restaurant Owner (Manage a restaurant)'}
+                                </span>
+                                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                                    {isDropdownOpen ? '▲' : '▼'}
+                                </span>
+                            </div>
+
+                            {/* The Floating Dropdown Menu */}
+                            {isDropdownOpen && (
+                                <div 
+                                    className="position-absolute w-100 mt-1 shadow rounded border"
+                                    style={{ 
+                                        zIndex: 1000, 
+                                        backgroundColor: 'var(--bg-body, #ffffff)', // Adapts to theme
+                                        overflow: 'hidden'
+                                    }}
+                                >
+                                    {/* Option 1: Regular */}
+                                    <div 
+                                        className={`p-3 border-bottom ${formData.role === 'regular' ? 'bg-primary text-white' : ''}`}
+                                        style={{ cursor: 'pointer', transition: 'background-color 0.2s' }}
+                                        onClick={() => {
+                                            setFormData({ ...formData, role: 'regular' });
+                                            setIsDropdownOpen(false); // Close menu after selection
+                                        }}
+                                    >
+                                        👤 Regular User (I want to order food)
+                                    </div>
+                                    
+                                    {/* Option 2: Owner */}
+                                    <div 
+                                        className={`p-3 ${formData.role === 'owner' ? 'bg-primary text-white' : ''}`}
+                                        style={{ cursor: 'pointer', transition: 'background-color 0.2s' }}
+                                        onClick={() => {
+                                            setFormData({ ...formData, role: 'owner' });
+                                            setIsDropdownOpen(false); // Close menu after selection
+                                        }}
+                                    >
+                                        🏪 Restaurant Owner (Manage a restaurant)
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="d-grid mb-3 mt-4">
+                        <button type="submit" className="btn btn-primary">Sign up</button>
+                    </div>
+
+                    <div className="text-center mt-3 mb-5">
+                        <span style={{ color: 'var(--text-secondary)' }}>Already have an account? </span>
+                        <Link to="/login" className="text-primary text-decoration-none fw-bold">
+                            Login here
+                        </Link>
+                    </div>
+                </form>
+            </div>
         </div>
     );
 };

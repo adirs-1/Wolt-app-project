@@ -3,7 +3,7 @@ import RestaurantCard   from '../components/RestaurantCard';
 import RestaurantModal  from '../components/RestaurantModal';
 import api              from '../api/api';
 import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
-
+import { getUserFromToken } from '../utils/auth'; // Import the function that extracts the FULL user object (including role)
 const CATEGORIES = ['All', 'Pizza', 'Sushi', 'Burgers', 'Salads', 'Asian', 'Desserts', 'Vegan', 'Mexican', 'Italian', 'Other'];
 
 export default function HomePage() {
@@ -16,9 +16,11 @@ export default function HomePage() {
 
   // useRef: scroll the active category button into view automatically
   const categoryBarRef = useRef(null);
+  // Get the current user to check their role
+  const currentUser = getUserFromToken();
 
   // Extract the secure userId from our JWT token instead of raw localStorage
-  const userId = getUserIdFromToken();
+  //const userId = getUserIdFromToken();
 
   // ── Fetch all restaurants when the page first mounts ──────────────────────
   useEffect(() => {
@@ -111,15 +113,15 @@ export default function HomePage() {
       </div>
     );
   }
+  if (error) return <div className="container mt-4 alert-danger">{error}</div>;
 
   return (
-    <div>
-      {/* Category filter bar — horizontal scroll, ref used to auto-scroll active chip */}
+    <div className="container">
       <div className="category-bar" ref={categoryBarRef}>
         {CATEGORIES.map(cat => (
           <button
             key={cat}
-            className={`category-btn${activeCategory === cat ? ' active' : ''}`}
+            className={`category-btn ${activeCategory === cat ? 'active' : ''}`}
             onClick={() => setActiveCategory(cat)}
           >
             {cat}
@@ -127,18 +129,13 @@ export default function HomePage() {
         ))}
       </div>
 
-      {/* Section header */}
-      <div className="section-header">
-        {error && <div className="alert-banner alert-danger">{error}</div>}
-        <h2 className="section-title">
-          {activeCategory === 'All' ? 'Nearby Restaurants' : activeCategory}
-        </h2>
-        <p className="section-subtitle">
-          {visible.length} {visible.length === 1 ? 'restaurant' : 'restaurants'} available
+      <div className="hero-banner">
+        <h2>Craving something delicious?</h2>
+        <p style={{ color: 'var(--text-secondary)' }}>
+          Explore {restaurants.length} restaurant{restaurants.length !== 1 ? 's' : ''} available
         </p>
       </div>
 
-      {/* Restaurant grid */}
       {visible.length === 0 ? (
         <div className="empty-state">
           <h3>No restaurants here yet</h3>
@@ -170,8 +167,8 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* FAB — only visible when logged in */}
-      {userId && (
+      {/* NEW ROLE-BASED ACCESS: Show FAB only if user exists AND is an owner */}
+      {currentUser && currentUser.role === 'owner' && (
         <button
           className="fab"
           title="Add restaurant"
@@ -181,7 +178,6 @@ export default function HomePage() {
         </button>
       )}
 
-      {/* Create / Edit modal */}
       {showModal && (
         <RestaurantModal
           restaurant={editTarget}
