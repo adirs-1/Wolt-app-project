@@ -5,7 +5,7 @@ import api       from '../api/api';
 
 // Protected page — only reachable when logged in (ProtectedRoute in App.js).
 // Fetches GET /api/orders which returns only the current user's orders
-// because the x-user-id header is attached by api.js automatically.
+// because the Authorization header is attached by api.js automatically.
 export default function OrderHistoryPage() {
   const [orders,  setOrders]  = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,29 +17,31 @@ export default function OrderHistoryPage() {
 
   useEffect(() => {
     pageTopRef.current?.scrollIntoView({ behavior: 'smooth' });
-    fetchOrders();
-  }, []);
-
-  async function fetchOrders() {
-    setLoading(true);
-    setError('');
-    try {
-      const res = await api.get('/api/orders');
-      if (res.status === 401) {
-        // Token expired or missing — send back to login
-        navigate('/login');
-        return;
+    
+    // Moved the fetch function inside useEffect to fix React exhaust-deps warnings
+    async function fetchOrders() {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await api.get('/api/orders');
+        if (res.status === 401) {
+          // Token expired or missing — send back to login
+          navigate('/login');
+          return;
+        }
+        if (!res.ok) { setError('Failed to load orders.'); return; }
+        const data = await res.json();
+        // Show newest first
+        setOrders(data.reverse());
+      } catch {
+        setError('Network error — is the server running?');
+      } finally {
+        setLoading(false);
       }
-      if (!res.ok) { setError('Failed to load orders.'); return; }
-      const data = await res.json();
-      // Show newest first
-      setOrders(data.reverse());
-    } catch {
-      setError('Network error — is the server running?');
-    } finally {
-      setLoading(false);
     }
-  }
+
+    fetchOrders();
+  }, [navigate]);
 
   // ── Delete an order ───────────────────────────────────────────────────────
   async function handleDeleteOrder(orderId) {

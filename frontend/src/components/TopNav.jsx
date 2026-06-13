@@ -35,9 +35,8 @@ export default function TopNav({ theme, onToggleTheme }) {
     navigate('/login');
   }
   
-// Fetch the full user profile including Image and Location from the server
+  // Fetch the full user profile including Image and Location from the server
   useEffect(() => {
-    // Wrapped the fetch logic in a function so we can call it dynamically
     function fetchUserProfile() {
       if (!user || !user.id) return;
       
@@ -62,13 +61,9 @@ export default function TopNav({ theme, onToggleTheme }) {
         .catch(err => console.error("Session validation failed:", err));
     }
 
-    // 1. Run it immediately when the component mounts
     fetchUserProfile();
-
-    // 2. Add an event listener to re-run it whenever the location is updated globally
     window.addEventListener('userLocationChanged', fetchUserProfile);
 
-    // 3. Cleanup function: remove the listener when the component unmounts to prevent memory leaks
     return () => {
       window.removeEventListener('userLocationChanged', fetchUserProfile);
     };
@@ -84,21 +79,29 @@ export default function TopNav({ theme, onToggleTheme }) {
 
   return (
     <nav className="top-nav">
-      <div className="d-flex align-items-center">
-        <span className="nav-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer', marginRight: '20px' }}>
+      
+      {/* LEFT SECTION: Logo and Location Picker */}
+      <div className="nav-left">
+        <span className="nav-logo" onClick={() => navigate('/')} title="Back to Home">
           Wolt
         </span>
 
-        {/* Clean modular usage of the LocationPicker component */}
+        {/* Display LocationPicker only if the user is logged in */}
         {token && user && (
-          <LocationPicker 
-            userId={user.id} 
-            initialLat={dbLat} 
-            initialLng={dbLng} 
-          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-secondary)' }}>
+              Address:
+            </span>
+            <LocationPicker 
+              userId={user.id} 
+              initialLat={dbLat} 
+              initialLng={dbLng} 
+            />
+          </div>
         )}
       </div>
 
+      {/* CENTER SECTION: Search Bar */}
       <div className="nav-search-wrapper">
         <span className="nav-search-icon">🔍</span>
         <input
@@ -109,6 +112,7 @@ export default function TopNav({ theme, onToggleTheme }) {
         />
       </div>
 
+      {/* RIGHT SECTION: Navigation Links, Theme Toggle, User Avatar */}
       <div className="nav-right">
         {token && (
           <span className="nav-orders-link" onClick={() => navigate('/orders')}>
@@ -122,11 +126,6 @@ export default function TopNav({ theme, onToggleTheme }) {
 
         {token ? (
           <>
-            {/* NEW (Mission 5): 
-              Made the avatar clickable so it navigates the user to their profile page.
-              Added inline style { cursor: 'pointer' } to show it's clickable.
-              Changed title to hint the action.
-            */}
             <div 
               className="nav-avatar" 
               title="Go to profile" 
@@ -146,6 +145,7 @@ export default function TopNav({ theme, onToggleTheme }) {
           </>
         )}
       </div>
+      
     </nav>
   );
 }

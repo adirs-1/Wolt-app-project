@@ -3,6 +3,7 @@ import React, { useState , useRef} from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 // Importing our custom API utility for making backend requests
 import api from '../api/api';
+
 /**
  * @description Renders the User Registration form, validates input, and sends data to the Node.js API.
  * @returns {JSX.Element} The HTML markup for the registration screen
@@ -13,6 +14,7 @@ const Register = () => {
     const navigate = useNavigate();
 
     // The state memory holding the user's input
+    // Added default location fields set to Tel Aviv Center
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -20,9 +22,13 @@ const Register = () => {
         phone: '',
         confirmPassword: '',
         image: '',
+        // Default location: Tel Aviv Center
+        lat: '32.0853',
+        lng: '34.7818',
         // The user's role. Defaults to 'regular' (customer)
         role: 'regular'
     });
+    
     const fileInputRef = useRef(null);
     
     // The state memory holding error messages for the user
@@ -119,15 +125,36 @@ const Register = () => {
             return;
         }
 
+        // Validation 5: Check location coordinates (Latitude and Longitude)
+        if (formData.lat === '' || formData.lng === '') {
+            setError('Both Latitude and Longitude are required.');
+            return;
+        }
+        
+        const numLat = Number(formData.lat);
+        const numLng = Number(formData.lng);
+
+        if (isNaN(numLat) || numLat < -90 || numLat > 90) {
+            setError('Latitude must be a valid number between -90 and 90.');
+            return;
+        }
+        if (isNaN(numLng) || numLng < -180 || numLng > 180) {
+            setError('Longitude must be a valid number between -180 and 180.');
+            return;
+        }
+
         // If we reached here, validations passed! 
         // Now we pack only the exactly required fields for your Node.js server
+        // Included lat and lng in the payload
         const dataToSend = {
             name: formData.name,
             email: formData.email,
             password: formData.password,
             phone: formData.phone,
             image: formData.image,
-            role: formData.role
+            role: formData.role,
+            lat: numLat,
+            lng: numLng
         };
 
         try {
@@ -160,7 +187,7 @@ const Register = () => {
         }
     };
 
-return (
+    return (
         <div className="container mt-5">
             <div style={{ maxWidth: '500px', margin: '0 auto' }}>
                 <h2 className="text-center mb-4">Sign up to Wolt</h2>
@@ -215,7 +242,39 @@ return (
                         )}
                     </div>
 
-                    {/* NEW: Elegant Custom Dropdown replacing the native <select> */}
+                    {/* NEW: Default Delivery Location Fields */}
+                    <div className="mb-4 p-3 border rounded" style={{ backgroundColor: 'var(--bg-card)' }}>
+                        <label className="form-label text-info mb-3">Default Delivery Location <span className="text-danger">*</span></label>
+                        <div className="row">
+                            <div className="col-md-6 mb-2">
+                                <label className="form-label" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Latitude</label>
+                                <input 
+                                    type="number" 
+                                    step="any"
+                                    className="form-control" 
+                                    name="lat" 
+                                    value={formData.lat} 
+                                    onChange={handleChange} 
+                                />
+                            </div>
+                            <div className="col-md-6 mb-2">
+                                <label className="form-label" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Longitude</label>
+                                <input 
+                                    type="number" 
+                                    step="any"
+                                    className="form-control" 
+                                    name="lng" 
+                                    value={formData.lng} 
+                                    onChange={handleChange} 
+                                />
+                            </div>
+                        </div>
+                        <div className="form-text" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                            Pre-filled with Tel Aviv center. You can change this now or later in your profile.
+                        </div>
+                    </div>
+
+                    {/* Elegant Custom Dropdown replacing the native <select> */}
                     <div className="mb-4">
                         <label className="form-label">Account Type <span className="text-danger">*</span></label>
                         

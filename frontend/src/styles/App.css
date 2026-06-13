@@ -1,3 +1,6 @@
+/* Import Google Font 'Caveat' for the handwritten logo */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap');
+
 /* — Light theme (default) — */
 :root,
 body[data-theme='light'] {
@@ -71,19 +74,34 @@ body {
 }
 a { text-decoration: none; color: inherit; }
 
-/* — Top Nav — */
+/* — Top Nav (UPDATED FOR PERFECT CENTERING) — */
 .top-nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
   height: 64px;
   background: var(--nav-bg);
   border-bottom: 1px solid var(--nav-border);
-  display: flex; align-items: center;
+  display: flex; align-items: center; justify-content: space-between;
   padding: 0 24px; gap: 16px;
   transition: background 0.25s;
 }
-.nav-logo { font-size: 1.5rem; font-weight: 800; color: var(--accent); white-space: nowrap; cursor: pointer; }
 
-.nav-search-wrapper { flex: 1; max-width: 480px; position: relative; }
+/* Left side takes exactly 1 fraction of the space */
+.nav-left { display: flex; align-items: center; flex: 1; gap: 20px; }
+
+/* The logo uses the new handwritten font and is slightly larger to look good */
+.nav-logo { 
+  font-family: 'Caveat', cursive; 
+  font-size: 2.2rem; 
+  font-weight: 700; 
+  color: var(--accent); 
+  white-space: nowrap; 
+  cursor: pointer; 
+  user-select: none;
+}
+
+/* Center side: Search bar. Reduced max-width by ~10% (480px -> 430px) */
+.nav-search-wrapper { flex: 0 1 430px; position: relative; }
+
 .nav-search-input {
   width: 100%; padding: 9px 16px 9px 40px;
   border-radius: 24px; border: 1.5px solid var(--border);
@@ -97,7 +115,8 @@ a { text-decoration: none; color: inherit; }
   color: var(--text-muted); font-size: 0.9rem; pointer-events: none;
 }
 
-.nav-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+/* Right side takes exactly 1 fraction, pushing content to the far right */
+.nav-right { display: flex; align-items: center; justify-content: flex-end; flex: 1; gap: 12px; }
 
 .theme-btn {
   width: 38px; height: 38px; border-radius: 50%;
