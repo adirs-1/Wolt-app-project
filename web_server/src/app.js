@@ -3,7 +3,7 @@ const cors = require('cors');
 const path    = require('path');
 const app     = express();
 const port    = 5000;
-
+const seedDatabase = require('./utils/seeder'); // Import the database seeder utility
 // Serve the compiled React app from frontend/build.
 // Must come BEFORE express.json() and all API routes so the root path
 // returns index.html instead of hitting the 404 handler.
@@ -46,6 +46,9 @@ const searchRoutes = require('./routes/SearchRoutes');
 // Mount the search router at the specific base path
 app.use('/api/search', searchRoutes);
 // ======================================================================
+
+// Run the database seeder to populate admin and restaurants
+seedDatabase();
 
 app.listen(port, () => {
     //console.log(`Web server listening on port ${port}`);

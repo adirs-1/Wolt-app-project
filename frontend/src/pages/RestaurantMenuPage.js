@@ -149,16 +149,52 @@ export default function RestaurantMenuPage() {
 
   return (
     <div className="container">
-      {/* HEADER */}
-      <div className="restaurant-header">
-        {restaurant.imageUrl ? (
-          <img src={restaurant.imageUrl} alt={restaurant.name} className="restaurant-header-img" />
+      {/* HEADER WITH BANNER STYLING */}
+      <div 
+        className="restaurant-header mb-4" 
+        style={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            overflow: 'hidden', 
+            borderRadius: '12px',
+            backgroundColor: 'var(--bg-card)'
+        }}
+      >
+        {restaurant.image ? (
+          <img 
+            src={restaurant.image} 
+            alt={restaurant.name} 
+            style={{ 
+                width: '100%', 
+                height: '250px', 
+                objectFit: 'cover', // Ensures the image crops beautifully like a Facebook cover photo
+                display: 'block' 
+            }} 
+          />
         ) : (
-          <div className="restaurant-header-img-placeholder">🍽️</div>
+          <div 
+            style={{ 
+                width: '100%', 
+                height: '250px', 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                backgroundColor: 'var(--bg-card)', 
+                fontSize: '4rem' 
+            }}
+          >
+            🍽️
+          </div>
         )}
-        <div className="restaurant-header-content">
-          <h1>{restaurant.name}</h1>
-          <p>{restaurant.description}</p>
+        <div className="restaurant-header-content p-4">
+          <h1 className="mb-2">{restaurant.name}</h1>
+          <p className="mb-0" style={{ color: 'var(--text-secondary)' }}>{restaurant.description}</p>
+          
+          {restaurant.lat !== undefined && restaurant.lng !== undefined && (
+            <p className="mt-3 mb-0" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+               📍 Location: {restaurant.lat}, {restaurant.lng}
+            </p>
+          )}
         </div>
       </div>
 

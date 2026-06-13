@@ -4,6 +4,7 @@ import RestaurantModal  from '../components/RestaurantModal';
 import api              from '../api/api';
 import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
 import { getUserFromToken } from '../utils/auth'; // Import the function that extracts the FULL user object (including role)
+import { calculateDistance } from '../utils/geo'; // Import our distance calculation formula
 const CATEGORIES = ['All', 'Pizza', 'Sushi', 'Burgers', 'Salads', 'Asian', 'Desserts', 'Vegan', 'Mexican', 'Italian', 'Other'];
 
 export default function HomePage() {
@@ -13,6 +14,7 @@ export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [showModal,      setShowModal]      = useState(false);
   const [editTarget,     setEditTarget]     = useState(null); // restaurant being edited
+  const [userLocation, setUserLocation] = useState(null); // State to store the logged-in user's location for distance sorting
 
   // useRef: scroll the active category button into view automatically
   const categoryBarRef = useRef(null);
@@ -25,6 +27,17 @@ export default function HomePage() {
   // ── Fetch all restaurants when the page first mounts ──────────────────────
   useEffect(() => {
     fetchRestaurants();
+    fetchUserLocation();
+    
+    // Listen for the custom event we created in LocationPicker.
+    // When it fires, immediately fetch the new user location and recalculate distances!
+    window.addEventListener('userLocationChanged', fetchUserLocation);
+    
+    // Cleanup the listener when the component unmounts
+    return () => {
+      window.removeEventListener('userLocationChanged', fetchUserLocation);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Scroll the selected category chip into the visible area of the bar
@@ -46,6 +59,22 @@ export default function HomePage() {
       setError('Network error — is the server running?');
     } finally {
       setLoading(false);
+    }
+  }
+
+  // Fetch the user's saved coordinates from the database
+  async function fetchUserLocation() {
+    if (!currentUser || !currentUser.id) return;
+    try {
+      const res = await api.get(`/api/users/${currentUser.id}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.lat !== undefined && data.lng !== undefined) {
+          setUserLocation({ lat: data.lat, lng: data.lng });
+        }
+      }
+    } catch (err) {
+      console.error('Could not fetch user location', err);
     }
   }
 
@@ -101,9 +130,20 @@ export default function HomePage() {
   }
 
   // ── Filter by category ────────────────────────────────────────────────────
-  const visible = activeCategory === 'All'
+  let visible = activeCategory === 'All'
     ? restaurants
     : restaurants.filter(r => r.category?.toLowerCase() === activeCategory.toLowerCase());
+
+    // Calculate distance for each restaurant and sort them (Closest first)
+  if (userLocation) {
+    visible = visible.map(restaurant => {
+      if (restaurant.lat !== undefined && restaurant.lng !== undefined) {
+        const dist = calculateDistance(userLocation.lat, userLocation.lng, restaurant.lat, restaurant.lng);
+        return { ...restaurant, distance: dist };
+      }
+      return { ...restaurant, distance: Infinity }; // No location? Send to the bottom
+    }).sort((a, b) => a.distance - b.distance);
+  }
 
   // ── Render ────────────────────────────────────────────────────────────────
   if (loading) {
@@ -167,7 +207,7 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* NEW ROLE-BASED ACCESS: Show FAB only if user exists AND is an owner */}
+      {/* ROLE-BASED ACCESS: Show FAB only if user exists AND is an owner */}
       {currentUser && currentUser.role === 'owner' && (
         <button
           className="fab"

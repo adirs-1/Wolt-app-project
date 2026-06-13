@@ -7,7 +7,7 @@ const OrderModel = {
     /**
      * @description Creates a new order in the system and links it to a user
      * @param {string} userId - The unique ID of the user placing the order
-     * @param {Object} orderData - The details of the order (e.g., restaurantId, items, total price)
+     * @param {Object} orderData - Order details including restaurantId, items, total, deliveryLat, and deliveryLng
      * @returns {Object} The newly created order object
      */
     createOrder: (userId, orderData) => {

@@ -244,7 +244,8 @@ return (
                                     className="position-absolute w-100 mt-1 shadow rounded border"
                                     style={{ 
                                         zIndex: 1000, 
-                                        backgroundColor: 'var(--bg-body, #ffffff)', // Adapts to theme
+                                        backgroundColor: 'var(--bg-card, #ffffff)', // Adapts to theme
+                                        color: 'var(--text-primary)', // Dynamic text color
                                         overflow: 'hidden'
                                     }}
                                 >
@@ -254,7 +255,7 @@ return (
                                         style={{ cursor: 'pointer', transition: 'background-color 0.2s' }}
                                         onClick={() => {
                                             setFormData({ ...formData, role: 'regular' });
-                                            setIsDropdownOpen(false); // Close menu after selection
+                                            setIsDropdownOpen(false);
                                         }}
                                     >
                                         👤 Regular User (I want to order food)
@@ -266,7 +267,7 @@ return (
                                         style={{ cursor: 'pointer', transition: 'background-color 0.2s' }}
                                         onClick={() => {
                                             setFormData({ ...formData, role: 'owner' });
-                                            setIsDropdownOpen(false); // Close menu after selection
+                                            setIsDropdownOpen(false);
                                         }}
                                     >
                                         🏪 Restaurant Owner (Manage a restaurant)

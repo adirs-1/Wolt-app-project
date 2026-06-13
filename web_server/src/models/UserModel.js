@@ -38,6 +38,33 @@ const UserModel = {
      */
     findUserByUserEmail: (email) => {
         return users.find(user => user.email === email)
+    },
+
+    /**
+     * @description Updates an existing user's details in the memory array.
+     * @param {string} id - The unique UUID string of the user to update.
+     * @param {Object} updateData - An object containing the fields to update.
+     * @returns {Object|undefined} The updated user object, or undefined if the user was not found.
+     */
+    updateUser: (id, updateData) => {
+        const index = users.findIndex(user => user.id === id);
+        
+        // Edge case: user doesn't exist
+        if (index === -1) {
+            return undefined;
+        }
+
+        // Merge the existing user object with the new incoming data
+        const updatedUser = Object.assign({}, users[index], updateData);
+
+        // Security override: Ensure critical fields like ID cannot be changed accidentally or maliciously
+        updatedUser.id = users[index].id;
+        updatedUser.email = users[index].email; 
+
+        // Save back to the database array
+        users[index] = updatedUser;
+        
+        return updatedUser;
     }
 };
 // Export this file so other files (controllers) could use it
