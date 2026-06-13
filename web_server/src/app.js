@@ -14,7 +14,9 @@ app.use(express.static(buildPath));
 app.use(cors());
 
 // Parse incoming JSON requests
-app.use(express.json());
+// Increased payload limit to 10MB to allow Base64 image uploads
+app.use(express.json({ limit: '3mb' }));
+app.use(express.urlencoded({ limit: '3mb', extended: true }));
 // ================================ User ================================
 // Import user router file
 const userRoutes = require('./routes/UserRoutes');

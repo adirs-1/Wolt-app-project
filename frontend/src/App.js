@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -14,7 +14,7 @@ import OrderHistoryPage    from './pages/OrderHistoryPage';
 import Login from './components/Login';
 import Register from './components/Register';
 import { getUserFromToken } from './utils/auth';
- 
+import api from './api/api';
 /**
  * @description A wrapper component that protects private routes.
  * It now checks for the secure JWT token Redirects to /login when the user is not authenticated.
@@ -37,18 +37,9 @@ function TopNav({ theme, onToggleTheme }) {
   const user = getUserFromToken();
   // If 'user' exists, it means the token exists and is valid
   const token = localStorage.getItem('jwt_token'); // Determine if the user is logged in by checking the JWT token
+  const [userImage, setUserImage] = useState(null); // State to hold the user's fetched profile image
 
-  /**
-   * @description Handles the search bar submission on Enter key
-   */
-  function handleSearch(e) {
-    if (e.key === 'Enter') {
-      const q = e.target.value.trim();
-      if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
-    }
-  }
-
-  /**
+    /**
    * @description Logs the user out by clearing all auth data from memory
    */
   function handleLogout() {
@@ -58,9 +49,47 @@ function TopNav({ theme, onToggleTheme }) {
     // Clear the teammate's legacy variables to prevent bugs
     localStorage.removeItem('userId');
     localStorage.removeItem('user');
-    
+    // Clear the image state
+    setUserImage(null);
     // Redirect to login page
     navigate('/login');
+  }
+
+  // Fetch the full user profile (including the large Base64 image) from the server
+  // We do this instead of storing it in the JWT to prevent Token/Header bloat.
+  useEffect(() => {
+    if (user && user.id) {
+      api.get(`/api/users/${user.id}`)
+.then(res => {
+          // If the server says the user does not exist (e.g., server was reset)
+          // or the token is unauthorized, we forcefully log the user out!
+          if (res.status === 404 || res.status === 401) {
+            handleLogout();
+            throw new Error("Ghost session detected. User wiped from DB. Logging out.");
+          }
+          if (!res.ok) {
+             throw new Error("Network response was not ok");
+          }
+          return res.json();
+        })
+        .then(data => {
+          if (data && data.image) {
+            setUserImage(data.image);
+          }
+        })
+        .catch(err => console.error("Session validation failed:", err));
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  /**
+   * @description Handles the search bar submission on Enter key
+   */
+  function handleSearch(e) {
+    if (e.key === 'Enter') {
+      const q = e.target.value.trim();
+      if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+    }
   }
 
   return (
@@ -94,9 +123,10 @@ function TopNav({ theme, onToggleTheme }) {
         {/* If token exists show Avatar and Logout, otherwise show Login/Register */}
         {token ? (
           <>
+            {/* Display the asynchronously fetched userImage */}
             <div className="nav-avatar" title={user?.name || 'User'}>
-              {user?.imageUrl
-                ? <img src={user.imageUrl} alt="avatar" />
+              {userImage
+                ? <img src={userImage} alt="avatar" />
                 : (user?.name?.[0] || '?').toUpperCase()}
             </div>
             <button className="nav-btn" onClick={handleLogout}>Log out</button>
@@ -157,57 +187,3 @@ export default function App() {
     </Router>
   );
 }
-// import React from 'react';
-// // Importing the routing components from the library
-// import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-
-// import Register from './components/Register'; // Importing the Register component we built earlier
-// import Login from './components/Login';
-// import HomePage from './components/HomePage';
-// import ProtectedRoute from './components/ProtectedRoute';
-// import Header from './components/Header';
-// /**
-//  * @description The root component of the React application. It acts as the main container.
-//  * @returns {JSX.Element} The main layout and active screens of the app
-//  */
-// const App = () => {
-// return (
-//         // BrowserRouter wraps our app and gives it the ability to read the URL
-//         <BrowserRouter>
-//         <div className="bg-body text-body min-vh-100">
-//             {/* Place the Header BEFORE the Routes. This ensures the Header is always visible on every screen. */}
-//             <Header />
-//             {/* Routes acts like a switchboard. It looks at all the Route children and picks the one that matches the URL */}
-//             <Routes>
-//                 {/* When the URL ends with /login, render the Login component */}
-//                 <Route path="/login" element={<Login />} />
-                
-//                 {/* When the URL ends with /register, render the Register component */}
-//                 <Route path="/register" element={<Register />} />
-                
-//                 {/* The Home route is now PROTECTED. 
-//                   We wrap the HomePage inside the ProtectedRoute. 
-//                 */}
-//                 <Route 
-//                     path="/home" 
-//                     element={
-//                         <ProtectedRoute>
-//                             <HomePage />
-//                         </ProtectedRoute>
-//                     } 
-//                 />
-
-//                 {/* Default route changed: If going to root (/), send to /home instead of login. 
-//                     The ProtectedRoute will decide if they actually get to see home, or get kicked to login. */}
-//                 <Route path="/" element={<Navigate to="/home" />} />
-                
-//                 <Route path="*" element={<Navigate to="/login" />} />
-//                 {/* Catch-all route: If the user types a URL that doesn't exist, redirect to login (or a 404 page) */}
-//                 <Route path="*" element={<Navigate to="/login" />} />
-//             </Routes>
-//         </div>
-//         </BrowserRouter>
-//     );
-// };
-
-// export default App;
