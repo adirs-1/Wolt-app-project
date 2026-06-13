@@ -26,6 +26,20 @@ const OrderController = {
             return res.status(404).json({ error: "Restaurant not found" });
         }
 
+        // Validate that delivery location was provided by the Cart
+        if (orderData.deliveryLat === undefined || orderData.deliveryLng === undefined) {
+            return res.status(400).json({ error: "Delivery coordinates (lat and lng) are required to place an order" });
+        }
+
+        // Allow-listing (Security Filter): Pack only the allowed fields to prevent injection
+        const safeOrderData = {
+            restaurantId: orderData.restaurantId,
+            items: orderData.items,
+            total: orderData.total,
+            deliveryLat: orderData.deliveryLat,
+            deliveryLng: orderData.deliveryLng
+        };
+        
         // Create the order using the injected user ID
         const newOrder = OrderModel.createOrder(userId, orderData);
 

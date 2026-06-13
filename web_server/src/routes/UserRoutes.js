@@ -8,4 +8,7 @@ const router = express.Router();
 router.post('/', UserController.registerUser);
 // Each get request in the path /api/users/:id activates this function
 router.get('/:id', UserController.getUserById);
+// handle the PATCH request for updating a user
+router.patch('/:id', UserController.updateUser);
+
 module.exports = router;

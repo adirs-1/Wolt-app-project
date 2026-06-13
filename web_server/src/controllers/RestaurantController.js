@@ -50,11 +50,15 @@ const RestaurantController = {
 
         const createData = { name: data.name };
         if (data.description !== undefined) createData.description = data.description;
+        if (data.category !== undefined) createData.category = data.category;
+        if (data.image !== undefined) createData.image = data.image;
+        if (data.lat !== undefined) createData.lat = data.lat;
+        if (data.lng !== undefined) createData.lng = data.lng;
         const newRestaurant = RestaurantModel.createRestaurant(createData);
 
         // Assignment requirement: Return 201 Created with a Location header and empty body
         res.location(`/api/restaurants/${newRestaurant.id}`);
-        return res.status(201).send();
+        return res.status(201).json(newRestaurant);
     },
 
 /**
@@ -79,19 +83,15 @@ const RestaurantController = {
         const safeUpdateData = {};
 
         // Extract ONLY the fields we allow the client to change
-        if (updateData.name !== undefined) {
-            safeUpdateData.name = updateData.name;
-        }
+        if (updateData.name !== undefined) { safeUpdateData.name = updateData.name;}
 
-        if (updateData.phone !== undefined) {
-            safeUpdateData.phone = updateData.phone;
-        }
-        if (updateData.address !== undefined) {
-            safeUpdateData.address = updateData.address;
-        }
-        if (updateData.description !== undefined) {
-            safeUpdateData.description = updateData.description;
-        }
+        // if (updateData.phone !== undefined) { safeUpdateData.phone = updateData.phone;}
+        // if (updateData.address !== undefined) { safeUpdateData.address = updateData.address; }
+        if (updateData.description !== undefined) { safeUpdateData.description = updateData.description;}
+        if (updateData.category !== undefined) safeUpdateData.category = updateData.category;
+        if (updateData.image !== undefined) safeUpdateData.image = updateData.image;
+        if (updateData.lat !== undefined) safeUpdateData.lat = updateData.lat;
+        if (updateData.lng !== undefined) safeUpdateData.lng = updateData.lng;
         // Edge case: If the client sent a completely irrelevant body (e.g., {"fifi": "blabla"})
         // safeUpdateData will be empty. We should let them know they sent bad data.
         if (Object.keys(safeUpdateData).length === 0) {
@@ -107,8 +107,8 @@ const RestaurantController = {
             return res.status(404).json({ error: "Restaurant not found" });
         }
 
-        // Assignment requirement: Successful update returns 204 No Content
-        return res.status(204).send();
+        // Assignment requirement: Successful update returns the updated object so React can refresh the view instantly
+        return res.status(200).json(updatedRestaurant);
     },
 
     /**

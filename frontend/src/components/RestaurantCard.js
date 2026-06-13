@@ -7,7 +7,7 @@ export default function RestaurantCard({ restaurant, onEdit, onDelete }) {
   // Get the current user to verify roles
   const currentUser = getUserFromToken();
 
-  const { id, name, description, imageUrl, category } = restaurant;
+  const { id, name, description, image, category, distance } = restaurant;
 
   function handleClick() {
     navigate(`/restaurants/${id}`);
@@ -25,27 +25,32 @@ export default function RestaurantCard({ restaurant, onEdit, onDelete }) {
 
   return (
     <div className="restaurant-card" onClick={handleClick}>
-
-      {imageUrl
-        ? <img src={imageUrl} alt={name} className="restaurant-card-img" />
+      {image
+        ? <img src={image} alt={name} className="restaurant-card-img" />
         : <div className="restaurant-card-img-placeholder">🍽️</div>
       }
 
-      {/* NEW ROLE-BASED ACCESS: Only an 'owner' can see edit and delete buttons */}
       {currentUser && currentUser.role === 'owner' && (
         <div className="restaurant-card-actions">
-          <button className="card-icon-btn edit"   onClick={handleEdit}   title="Edit">✏️</button>
+          <button className="card-icon-btn edit" onClick={handleEdit} title="Edit">✏️</button>
           <button className="card-icon-btn delete" onClick={handleDelete} title="Delete">🗑️</button>
         </div>
       )}
 
       <div className="restaurant-card-body">
         <div className="restaurant-card-name">{name}</div>
-
-        <div className="restaurant-card-meta">
+        
+        <div className="restaurant-card-meta d-flex justify-content-between align-items-center">
           {category && <span className="category-badge">{category}</span>}
+          
+          {/* NEW: Display the distance if it exists and is valid */}
+          {distance !== undefined && distance !== Infinity && (
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              📍 {distance < 1 ? '< 1 km' : `${distance.toFixed(1)} km`}
+            </span>
+          )}
         </div>
-
+        
         {description && (
           <p className="restaurant-card-desc">{description}</p>
         )}

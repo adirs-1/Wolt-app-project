@@ -11,7 +11,7 @@ const UserController = {
         const userData = req.body;
 
         // Validation 1: Check if any mandatory field is missing (Security check)
-        if (!userData.name || !userData.email || !userData.password || !userData.phone || !userData.imageUrl) {
+        if (!userData.name || !userData.email || !userData.password || !userData.phone || !userData.image) {
             return res.status(400).json({ error: "All fields are required, including Image." });
         }
 
@@ -81,6 +81,60 @@ const UserController = {
         }
         // Strip password before sending response
         const { password, ...safeUser } = user;
+        return res.status(200).json(safeUser);
+    },
+
+    /**
+     * @description Updates existing fields of a specific user profile (PATCH /api/users/:id)
+     */
+    updateUser: (req, res) => {
+        const userId = req.params.id;
+        const updateData = req.body;
+
+        // Prevent updating critical fields
+        if (updateData.id || updateData.role || updateData.email) {
+            return res.status(400).json({ error: "Cannot update restricted fields like ID, Role, or Email." });
+        }
+
+        // ==========================================
+        // Allow-listing (Security Filter)
+        // ==========================================
+        const safeUpdateData = {};
+
+        // Allow updating geographic coordinates
+        if (updateData.lat !== undefined) safeUpdateData.lat = updateData.lat;
+        if (updateData.lng !== undefined) safeUpdateData.lng = updateData.lng;
+
+        // Allow updating basic profile details
+        if (updateData.name) safeUpdateData.name = updateData.name;
+        if (updateData.phone) safeUpdateData.phone = updateData.phone;
+        
+        // Image might be an empty string if the user removes it, so we check for undefined
+        if (updateData.image !== undefined) safeUpdateData.image = updateData.image;
+
+        // If the user wants to update their password, we must validate it first
+        if (updateData.password) {
+            const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+            if (!passwordRegex.test(updateData.password)) {
+                return res.status(400).json({ error: "New password must be at least 8 characters long and contain a mix of letters and numbers." });
+            }
+            safeUpdateData.password = updateData.password;
+        }
+
+        // Ensure there is at least one valid field to update
+        if (Object.keys(safeUpdateData).length === 0) {
+            return res.status(400).json({ error: "No valid fields provided for update." });
+        }
+
+        // Update the user in the database
+        const updatedUser = UserModel.updateUser(userId, safeUpdateData);
+
+        if (!updatedUser) {
+            return res.status(404).json({ error: "User not found." });
+        }
+
+        // Strip password before returning the updated profile to the client
+        const { password, ...safeUser } = updatedUser;
         return res.status(200).json(safeUser);
     }
 };

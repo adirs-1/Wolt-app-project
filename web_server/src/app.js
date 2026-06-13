@@ -3,7 +3,7 @@ const cors = require('cors');
 const path    = require('path');
 const app     = express();
 const port    = 5000;
-
+const seedDatabase = require('./utils/seeder'); // Import the database seeder utility
 // Serve the compiled React app from frontend/build.
 // Must come BEFORE express.json() and all API routes so the root path
 // returns index.html instead of hitting the 404 handler.
@@ -14,7 +14,9 @@ app.use(express.static(buildPath));
 app.use(cors());
 
 // Parse incoming JSON requests
-app.use(express.json());
+// Increased payload limit to 10MB to allow Base64 image uploads
+app.use(express.json({ limit: '3mb' }));
+app.use(express.urlencoded({ limit: '3mb', extended: true }));
 // ================================ User ================================
 // Import user router file
 const userRoutes = require('./routes/UserRoutes');
@@ -44,6 +46,9 @@ const searchRoutes = require('./routes/SearchRoutes');
 // Mount the search router at the specific base path
 app.use('/api/search', searchRoutes);
 // ======================================================================
+
+// Run the database seeder to populate admin and restaurants
+seedDatabase();
 
 app.listen(port, () => {
     //console.log(`Web server listening on port ${port}`);

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/api';
 import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
@@ -13,6 +13,8 @@ export default function Cart({ cart, restaurantId, onUpdateQty, onClearCart }) {
   const [placing, setPlacing]   = useState(false);
   const [error,   setError]     = useState('');
   const [success, setSuccess]   = useState(false);
+  const [deliveryLat, setDeliveryLat] = useState('');
+  const [deliveryLng, setDeliveryLng] = useState('');
   const orderBtnRef             = useRef(null);   // useRef: scroll into view after adding first item
   const navigate                = useNavigate();
 
@@ -20,9 +22,45 @@ export default function Cart({ cart, restaurantId, onUpdateQty, onClearCart }) {
   const totalQty  = cart.reduce((s, i) => s + i.quantity, 0);
   const totalPrice = cart.reduce((s, i) => s + i.price * i.quantity, 0);
 
+
+  // Fetch user's saved location when the cart loads
+  useEffect(() => {
+    if (userId) {
+      api.get(`/api/users/${userId}`)
+        .then(res => {
+          if (res.ok) return res.json();
+          throw new Error('Failed to fetch user');
+        })
+        .then(data => {
+          if (data && data.lat !== undefined && data.lng !== undefined) {
+            setDeliveryLat(data.lat);
+            setDeliveryLng(data.lng);
+          }
+        })
+        .catch(err => console.error("Could not fetch user location for cart:", err));
+    }
+  }, [userId]);
+
   async function handlePlaceOrder() {
     if (!userId) {
       navigate('/login');
+      return;
+    }
+
+    // Validate Location
+    const latNum = Number(deliveryLat);
+    const lngNum = Number(deliveryLng);
+
+    if (deliveryLat === '' || deliveryLng === '') {
+      setError('Delivery location is required.');
+      return;
+    }
+    if (isNaN(latNum) || latNum < -90 || latNum > 90) {
+      setError('Latitude must be between -90 and 90.');
+      return;
+    }
+    if (isNaN(lngNum) || lngNum < -180 || lngNum > 180) {
+      setError('Longitude must be between -180 and 180.');
       return;
     }
 
@@ -36,6 +74,9 @@ export default function Cart({ cart, restaurantId, onUpdateQty, onClearCart }) {
         productId, name, quantity, price,
       })),
       total: totalPrice,
+      // Send the delivery coordinates to the server
+      deliveryLat: latNum,
+      deliveryLng: lngNum
     };
 
     try {
@@ -63,7 +104,6 @@ export default function Cart({ cart, restaurantId, onUpdateQty, onClearCart }) {
         {totalQty > 0 && <span className="cart-count">{totalQty}</span>}
       </div>
 
-      {/* ── Empty state ── */}
       {cart.length === 0 && !success && (
         <div className="cart-empty">
           <div className="cart-empty-icon">🛍️</div>
@@ -71,7 +111,6 @@ export default function Cart({ cart, restaurantId, onUpdateQty, onClearCart }) {
         </div>
       )}
 
-      {/* ── Cart items ── */}
       {cart.map(item => (
         <div key={item.productId} className="cart-item">
           <span className="cart-item-name">{item.name}</span>
@@ -88,12 +127,40 @@ export default function Cart({ cart, restaurantId, onUpdateQty, onClearCart }) {
         </div>
       ))}
 
-      {/* ── Total + CTA ── */}
       {cart.length > 0 && (
         <>
           <div className="cart-total-row">
             <span>Total</span>
             <span>₪{totalPrice.toFixed(2)}</span>
+          </div>
+
+          {/* NEW: Delivery Location Fields inside the Cart */}
+          <div className="delivery-location-box mt-3 mb-3 p-3 border rounded" style={{ backgroundColor: 'var(--bg-card)' }}>
+            <h6 className="mb-2" style={{ fontSize: '0.9rem' }}>📍 Delivery Location</h6>
+            <div className="d-flex" style={{ gap: '10px' }}>
+              <div className="flex-fill">
+                <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Lat</label>
+                <input 
+                  type="number" 
+                  step="any"
+                  className="form-control form-control-sm" 
+                  value={deliveryLat} 
+                  onChange={e => setDeliveryLat(e.target.value)} 
+                  placeholder="32.0853"
+                />
+              </div>
+              <div className="flex-fill">
+                <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Lng</label>
+                <input 
+                  type="number" 
+                  step="any"
+                  className="form-control form-control-sm" 
+                  value={deliveryLng} 
+                  onChange={e => setDeliveryLng(e.target.value)} 
+                  placeholder="34.7818"
+                />
+              </div>
+            </div>
           </div>
 
           {error && <div className="alert-banner alert-danger">{error}</div>}
@@ -109,7 +176,6 @@ export default function Cart({ cart, restaurantId, onUpdateQty, onClearCart }) {
         </>
       )}
 
-      {/* ── Success confirmation ── */}
       {success && (
         <div className="order-success-box">
           ✅ Order placed successfully!

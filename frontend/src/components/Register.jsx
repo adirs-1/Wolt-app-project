@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState , useRef} from 'react';
 // Importing the routing tools from react-router-dom
 import { useNavigate, Link } from 'react-router-dom';
 // Importing our custom API utility for making backend requests
@@ -19,11 +19,12 @@ const Register = () => {
         password: '',
         phone: '',
         confirmPassword: '',
-        imageUrl: '',
+        image: '',
         // The user's role. Defaults to 'regular' (customer)
         role: 'regular'
     });
-
+    const fileInputRef = useRef(null);
+    
     // The state memory holding error messages for the user
     const [error, setError] = useState('');
 
@@ -42,6 +43,27 @@ const Register = () => {
             </div>
         );
     }
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError('Image is too large. Max 5MB.');
+            e.target.value = ''; return;
+        }
+        if (file.type !== 'image/jpeg' && file.type !== 'image/jpg') {
+            setError('Only JPG images are allowed.');
+            e.target.value = ''; return;
+        }
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setFormData({ ...formData, image: reader.result });
+            setError('');
+        };
+        reader.readAsDataURL(file);
+    };
 
     /**
      * @description Updates the formData state whenever the user types in an input field.
@@ -70,7 +92,7 @@ const Register = () => {
         setError('');
 
         // Validation 1: Check if any field is completely empty
-        if (!formData.name || !formData.email || !formData.password || !formData.phone || !formData.confirmPassword || !formData.imageUrl) {
+        if (!formData.name || !formData.email || !formData.password || !formData.phone || !formData.confirmPassword || !formData.image) {
             setError('All fields are mandatory.');
             return;
         }
@@ -104,7 +126,7 @@ const Register = () => {
             email: formData.email,
             password: formData.password,
             phone: formData.phone,
-            imageUrl: formData.imageUrl,
+            image: formData.image,
             role: formData.role
         };
 
@@ -178,8 +200,19 @@ return (
                     </div>
 
                     <div className="mb-3">
-                        <label className="form-label">Image URL <span className="text-danger">*</span></label>
-                        <input type="text" className="form-control" name="imageUrl" value={formData.imageUrl} onChange={handleChange} placeholder="https://example.com/my-avatar.jpg" />
+                        <label className="form-label">Profile Image (JPG, Max 3MB) <span className="text-danger">*</span></label>
+                        <input type="file" accept=".jpg, .jpeg" onChange={handleFileChange} ref={fileInputRef} style={{ display: 'none' }} />
+                        <button type="button" className="btn-secondary w-100 mb-1" style={{ borderStyle: 'dashed' }} onClick={() => fileInputRef.current.click()}>
+                            📁 Click to browse image...
+                        </button>
+                        {formData.image && (
+                            <div className="mt-1 d-flex justify-content-between">
+                                <span className="text-success" style={{ fontSize: '0.85rem' }}>✓ Loaded</span>
+                                <span className="text-danger fw-bold" style={{ cursor: 'pointer', fontSize: '0.85rem' }} onClick={() => { setFormData({...formData, image: ''}); if(fileInputRef.current) fileInputRef.current.value = ''; }}>
+                                    🗑️ Remove
+                                </span>
+                            </div>
+                        )}
                     </div>
 
                     {/* NEW: Elegant Custom Dropdown replacing the native <select> */}
@@ -211,7 +244,8 @@ return (
                                     className="position-absolute w-100 mt-1 shadow rounded border"
                                     style={{ 
                                         zIndex: 1000, 
-                                        backgroundColor: 'var(--bg-body, #ffffff)', // Adapts to theme
+                                        backgroundColor: 'var(--bg-card, #ffffff)', // Adapts to theme
+                                        color: 'var(--text-primary)', // Dynamic text color
                                         overflow: 'hidden'
                                     }}
                                 >
@@ -221,7 +255,7 @@ return (
                                         style={{ cursor: 'pointer', transition: 'background-color 0.2s' }}
                                         onClick={() => {
                                             setFormData({ ...formData, role: 'regular' });
-                                            setIsDropdownOpen(false); // Close menu after selection
+                                            setIsDropdownOpen(false);
                                         }}
                                     >
                                         👤 Regular User (I want to order food)
@@ -233,7 +267,7 @@ return (
                                         style={{ cursor: 'pointer', transition: 'background-color 0.2s' }}
                                         onClick={() => {
                                             setFormData({ ...formData, role: 'owner' });
-                                            setIsDropdownOpen(false); // Close menu after selection
+                                            setIsDropdownOpen(false);
                                         }}
                                     >
                                         🏪 Restaurant Owner (Manage a restaurant)

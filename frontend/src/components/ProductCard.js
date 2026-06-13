@@ -5,7 +5,7 @@ import { getUserFromToken } from '../utils/auth'; // Importing our custom JWT de
 // onAddToCart — called with the full product object.
 // onEdit / onDelete — optional; only shown when passed (logged-in manager).
 export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) {
-  const { name, description, price, imageUrl } = product;
+  const { name, description, price, image } = product;
   const currentUser = getUserFromToken();
   const isOwner = currentUser && currentUser.role === 'owner';
 
@@ -24,8 +24,8 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
         <div className="product-card-price">{formattedPrice}</div>
       </div>
 
-      {imageUrl
-        ? <img src={imageUrl} alt={name} className="product-card-img" />
+      {image
+        ? <img src={image} alt={name} className="product-card-img" />
         : <div className="product-card-img-placeholder">🍴</div>
       }
 
