@@ -18,7 +18,7 @@ export default function OrderCard({ order }) {
       <div className="order-card-header">
         <div>
           <div className="order-restaurant-name">
-            🍽️ Restaurant order {shortId}
+            ש🍽️ Restaurant order {shortId}
           </div>
           <div className="order-date" style={{ marginTop: 2 }}>
             Restaurant ID: {restaurantId?.slice(-8) ?? '—'}
@@ -50,7 +50,7 @@ export default function OrderCard({ order }) {
           {items.length} item{items.length !== 1 ? 's' : ''}
         </span>
         {formattedTotal && (
-          <span className="order-total">{formattedTotal}</span>
+          <span className="order-total">Total: {formattedTotal}</span>
         )}
       </div>
     </div>

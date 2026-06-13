@@ -26,6 +26,27 @@ const UserController = {
         if (!passwordRegex.test(userData.password)) {
             return res.status(400).json({ error: "Password must be at least 8 characters long and contain a mix of letters and numbers." });
         }
+
+        // Validation 4: Strict Geolocation validation on the server (Security check)
+        if (userData.lat === undefined || userData.lng === undefined) {
+            return res.status(400).json({ error: "Latitude and Longitude are required." });
+        }
+        
+        // Convert to actual Numbers and check validity to prevent server crashes
+        const latNum = Number(userData.lat);
+        const lngNum = Number(userData.lng);
+
+        if (isNaN(latNum) || latNum < -90 || latNum > 90) {
+            return res.status(400).json({ error: "Latitude must be a valid number between -90 and 90." });
+        }
+        if (isNaN(lngNum) || lngNum < -180 || lngNum > 180) {
+            return res.status(400).json({ error: "Longitude must be a valid number between -180 and 180." });
+        }
+
+        // Reassign the safely parsed numbers back to the object
+        userData.lat = latNum;
+        userData.lng = lngNum;
+
         // Security validation for the 'role' field. 
         // Prevents attackers from sending a custom role like 'admin'.
         if (userData.role && !['regular', 'owner'].includes(userData.role)) {
@@ -35,7 +56,7 @@ const UserController = {
         // If no role is provided (e.g. from an old client), default to 'regular'.
         userData.role = userData.role || 'regular';
 
-        // Validation 4: Check if a user with the same email already exists
+        // Validation 5: Check if a user with the same email already exists
         const existingUser = UserModel.findUserByUserEmail(userData.email);
         if (existingUser) {
             return res.status(400).json({ error: "User with this email already exists." });
@@ -101,9 +122,24 @@ const UserController = {
         // ==========================================
         const safeUpdateData = {};
 
-        // Allow updating geographic coordinates
-        if (updateData.lat !== undefined) safeUpdateData.lat = updateData.lat;
-        if (updateData.lng !== undefined) safeUpdateData.lng = updateData.lng;
+        // Allow updating geographic coordinates with strict server-side validation
+        if (updateData.lat !== undefined && updateData.lng !== undefined) {
+            const latNum = Number(updateData.lat);
+            const lngNum = Number(updateData.lng);
+
+            if (isNaN(latNum) || latNum < -90 || latNum > 90) {
+                return res.status(400).json({ error: "Latitude must be a valid number between -90 and 90." });
+            }
+            if (isNaN(lngNum) || lngNum < -180 || lngNum > 180) {
+                return res.status(400).json({ error: "Longitude must be a valid number between -180 and 180." });
+            }
+
+            safeUpdateData.lat = latNum;
+            safeUpdateData.lng = lngNum;
+        } else if (updateData.lat !== undefined || updateData.lng !== undefined) {
+            // Edge case: user sends lat without lng or vice-versa
+            return res.status(400).json({ error: "Both Latitude and Longitude must be provided together." });
+        }
 
         // Allow updating basic profile details
         if (updateData.name) safeUpdateData.name = updateData.name;

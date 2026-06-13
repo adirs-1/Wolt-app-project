@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 // Import our isolated components
@@ -12,26 +12,28 @@ import SearchResultsPage   from './pages/SearchResultsPage';
 import OrderHistoryPage    from './pages/OrderHistoryPage';
 import Login               from './components/Login';
 import Register            from './components/Register';
-
-// Import the newly created Profile Page
 import ProfilePage         from './pages/ProfilePage';
 
 /**
  * @description The root application component managing theme and routing.
- * Now beautifully clean and adhering to the Single Responsibility Principle.
  */
 export default function App() {
+  // Logic: Force 'dark' mode as the absolute default for new users.
+  // If the user hasn't actively saved a theme before, it defaults to 'dark'.
   const savedTheme = localStorage.getItem('theme') || 'dark';
   const [theme, setTheme] = useState(savedTheme);
+
+  // Apply the theme to the body immediately on mount so CSS variables kick in
+  useEffect(() => {
+    document.body.setAttribute('data-theme', theme);
+    // Explicitly save the default state to localStorage just in case it's a first-time visit
+    localStorage.setItem('theme', theme);
+  }, [theme]);
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
-    localStorage.setItem('theme', next);
   }
-
-  // Apply theme to body so CSS variables kick in for every component.
-  document.body.setAttribute('data-theme', theme);
 
   return (
     <Router>
@@ -48,7 +50,6 @@ export default function App() {
             </ProtectedRoute>
           } />
 
-          {/* Protected Route for the User Profile */}
           <Route path="/profile" element={
             <ProtectedRoute>
               <ProfilePage />
