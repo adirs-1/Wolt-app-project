@@ -28,7 +28,7 @@ export default function ProductModal({ product, onSave, onClose }) {
     // Validate file size BEFORE reading it (Limit: 3MB)
     const maxSize = 3 * 1024 * 1024; // 3MB in bytes
     if (file.size > maxSize) {
-        setError('Image file is too large. Please upload an image smaller than 5MB.');
+        setError('Image file is too large. Please upload an image smaller than 3MB.');
         e.target.value = ''; 
         return;
     }
@@ -62,10 +62,6 @@ export default function ProductModal({ product, onSave, onClose }) {
     // Make price mandatory and validate it
     if (price === '') {
       setError('Price is mandatory.');
-      return;
-    }
-    if (isNaN(price) || Number(price) < 0) {
-      setError('Price must be a valid non-negative number.');
       return;
     }
     setError('');

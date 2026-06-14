@@ -18,7 +18,6 @@ export default function OrderHistoryPage() {
   useEffect(() => {
     pageTopRef.current?.scrollIntoView({ behavior: 'smooth' });
     
-    // Moved the fetch function inside useEffect to fix React exhaust-deps warnings
     async function fetchOrders() {
       setLoading(true);
       setError('');

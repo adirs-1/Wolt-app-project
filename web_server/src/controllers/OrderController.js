@@ -41,7 +41,7 @@ const OrderController = {
         };
         
         // Create the order using the injected user ID
-        const newOrder = OrderModel.createOrder(userId, orderData);
+        const newOrder = OrderModel.createOrder(userId, safeOrderData);
 
         // Assignment requirement: Return 201 Created with a Location header and empty body
         res.location(`/api/orders/${newOrder.id}`);
