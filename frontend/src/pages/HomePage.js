@@ -2,10 +2,64 @@ import React, { useState, useEffect, useRef } from 'react';
 import RestaurantCard   from '../components/RestaurantCard';
 import RestaurantModal  from '../components/RestaurantModal';
 import api              from '../api/api';
-import { getUserIdFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
-import { getUserFromToken } from '../utils/auth'; // Import the function that extracts the FULL user object (including role)
-import { calculateDistance } from '../utils/geo'; // Import our distance calculation formula
+import { getUserFromToken } from '../utils/auth';
+import { calculateDistance } from '../utils/geo';
+
 const CATEGORIES = ['All', 'Pizza', 'Sushi', 'Burgers', 'Salads', 'Asian', 'Desserts', 'Vegan', 'Mexican', 'Italian', 'Other'];
+
+const PAGE_SIZE = 5;
+
+function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete }) {
+  const [showAll,    setShowAll]    = useState(false);
+  const [startIndex, setStartIndex] = useState(0);
+
+  if (items.length === 0) return null;
+
+  const page     = items.slice(startIndex, startIndex + PAGE_SIZE);
+  const canLeft  = startIndex > 0;
+  const canRight = startIndex + PAGE_SIZE < items.length;
+
+  function goLeft()  { setStartIndex(i => Math.max(0, i - PAGE_SIZE)); }
+  function goRight() { setStartIndex(i => (i + PAGE_SIZE < items.length ? i + PAGE_SIZE : i)); }
+
+  return (
+    <div className="carousel-section">
+      <div className="carousel-header">
+        <div>
+          <div className="carousel-title">{icon} {title}</div>
+          <div className="carousel-subtitle">{subtitle}</div>
+        </div>
+        <div className="carousel-controls">
+          <button className="carousel-see-all" onClick={() => setShowAll(s => !s)}>
+            {showAll ? 'Show less' : 'See all'}
+          </button>
+          {!showAll && (
+            <>
+              <button
+                className="carousel-arrow"
+                onClick={goLeft}
+                disabled={!canLeft}
+                style={{ opacity: canLeft ? 1 : 0.3 }}
+              >←</button>
+              <button
+                className="carousel-arrow"
+                onClick={goRight}
+                disabled={!canRight}
+                style={{ opacity: canRight ? 1 : 0.3 }}
+              >→</button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="restaurant-grid">
+        {(showAll ? items : page).map(r => (
+          <RestaurantCard key={r.id} restaurant={r} onEdit={onEdit} onDelete={onDelete} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage() {
   const [restaurants,    setRestaurants]    = useState([]);
@@ -13,34 +67,20 @@ export default function HomePage() {
   const [error,          setError]          = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const [showModal,      setShowModal]      = useState(false);
-  const [editTarget,     setEditTarget]     = useState(null); // restaurant being edited
-  const [userLocation, setUserLocation] = useState(null); // State to store the logged-in user's location for distance sorting
+  const [editTarget,     setEditTarget]     = useState(null);
+  const [userLocation,   setUserLocation]   = useState(null);
 
-  // useRef: scroll the active category button into view automatically
   const categoryBarRef = useRef(null);
-  // Get the current user to check their role
   const currentUser = getUserFromToken();
 
-  // Extract the secure userId from our JWT token instead of raw localStorage
-  //const userId = getUserIdFromToken();
-
-  // ── Fetch all restaurants when the page first mounts ──────────────────────
   useEffect(() => {
     fetchRestaurants();
     fetchUserLocation();
-    
-    // Listen for the custom event we created in LocationPicker.
-    // When it fires, immediately fetch the new user location and recalculate distances!
     window.addEventListener('userLocationChanged', fetchUserLocation);
-    
-    // Cleanup the listener when the component unmounts
-    return () => {
-      window.removeEventListener('userLocationChanged', fetchUserLocation);
-    };
+    return () => window.removeEventListener('userLocationChanged', fetchUserLocation);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Scroll the selected category chip into the visible area of the bar
   useEffect(() => {
     const bar = categoryBarRef.current;
     if (!bar) return;
@@ -62,9 +102,8 @@ export default function HomePage() {
     }
   }
 
-  // Fetch the user's saved coordinates from the database
   async function fetchUserLocation() {
-    if (!currentUser || !currentUser.id) return;
+    if (!currentUser?.id) return;
     try {
       const res = await api.get(`/api/users/${currentUser.id}`);
       if (res.ok) {
@@ -78,11 +117,9 @@ export default function HomePage() {
     }
   }
 
-  // ── Create or update restaurant ───────────────────────────────────────────
   async function handleSave(data) {
     try {
       if (editTarget) {
-        // Editing existing
         const res = await api.patch(`/api/restaurants/${editTarget.id}`, data);
         if (res.ok) {
           const updated = await res.json();
@@ -91,7 +128,6 @@ export default function HomePage() {
           setError('Failed to update restaurant.');
         }
       } else {
-        // Creating new
         const res = await api.post('/api/restaurants', data);
         if (res.ok) {
           const created = await res.json();
@@ -108,7 +144,6 @@ export default function HomePage() {
     }
   }
 
-  // ── Delete restaurant ─────────────────────────────────────────────────────
   async function handleDelete(id) {
     if (!window.confirm('Delete this restaurant and all its menu items?')) return;
     try {
@@ -123,37 +158,34 @@ export default function HomePage() {
     }
   }
 
-  // ── Open edit modal ───────────────────────────────────────────────────────
   function handleEdit(restaurant) {
     setEditTarget(restaurant);
     setShowModal(true);
   }
 
-  // ── Filter by category ────────────────────────────────────────────────────
-  let visible = activeCategory === 'All'
+  // Apply category filter
+  const filtered = activeCategory === 'All'
     ? restaurants
     : restaurants.filter(r => r.category?.toLowerCase() === activeCategory.toLowerCase());
 
-    // Calculate distance for each restaurant and sort them (Closest first)
-  if (userLocation) {
-    visible = visible.map(restaurant => {
-      if (restaurant.lat !== undefined && restaurant.lng !== undefined) {
-        const dist = calculateDistance(userLocation.lat, userLocation.lng, restaurant.lat, restaurant.lng);
-        return { ...restaurant, distance: dist };
-      }
-      return { ...restaurant, distance: Infinity }; // No location? Send to the bottom
-    }).sort((a, b) => a.distance - b.distance);
-  }
+  // Attach distance if user location is known, then sort nearest first
+  const withDistance = userLocation
+    ? filtered
+        .map(r => ({
+          ...r,
+          distance: (r.lat !== undefined && r.lng !== undefined)
+            ? calculateDistance(userLocation.lat, userLocation.lng, r.lat, r.lng)
+            : Infinity
+        }))
+        .sort((a, b) => a.distance - b.distance)
+    : filtered;
 
-  // ── Render ────────────────────────────────────────────────────────────────
-  if (loading) {
-    return (
-      <div className="loading-container">
-        <div className="spinner" />
-      </div>
-    );
-  }
-  if (error) return <div className="container mt-4 alert-danger">{error}</div>;
+  const nearbyRestaurants   = userLocation ? withDistance.filter(r => r.distance <= 10) : [];
+  const promotedRestaurants = withDistance.filter(r => r.promoted === true);
+  const allRestaurants      = withDistance;
+
+  if (loading) return <div className="loading-container"><div className="spinner" /></div>;
+  if (error)   return <div className="container mt-4 alert-danger">{error}</div>;
 
   return (
     <div className="container">
@@ -169,14 +201,38 @@ export default function HomePage() {
         ))}
       </div>
 
-      <div className="hero-banner">
-        <h2>Craving something delicious?</h2>
-        <p style={{ color: 'var(--text-secondary)' }}>
-          Explore {restaurants.length} restaurant{restaurants.length !== 1 ? 's' : ''} available
-        </p>
-      </div>
+      {nearbyRestaurants.length > 0 && (
+        <CarouselSection
+          title="Near You"
+          subtitle="Restaurants within 10 km"
+          icon="📍"
+          items={nearbyRestaurants}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
+      )}
 
-      {visible.length === 0 ? (
+      {promotedRestaurants.length > 0 && (
+        <CarouselSection
+          title="Promoted"
+          subtitle="Featured restaurants"
+          icon="⭐"
+          items={promotedRestaurants}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
+      )}
+
+      <CarouselSection
+        title="All Restaurants"
+        subtitle="Everything available"
+        icon="🍽️"
+        items={allRestaurants}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+
+      {allRestaurants.length === 0 && (
         <div className="empty-state">
           <h3>No restaurants here yet</h3>
           <p>
@@ -194,20 +250,8 @@ export default function HomePage() {
             </button>
           )}
         </div>
-      ) : (
-        <div className="restaurant-grid">
-          {visible.map(r => (
-            <RestaurantCard
-              key={r.id}
-              restaurant={r}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          ))}
-        </div>
       )}
 
-      {/* ROLE-BASED ACCESS: Show FAB only if user exists AND is an owner */}
       {currentUser && currentUser.role === 'owner' && (
         <button
           className="fab"

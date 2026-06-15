@@ -17,6 +17,7 @@ export default function RestaurantModal({ restaurant, onSave, onClose }) {
   const [error,       setError]       = useState('');
   const [lat,         setLat]         = useState(restaurant?.lat         ?? '');
   const [lng,         setLng]         = useState(restaurant?.lng         ?? '');
+  const [promoted,    setPromoted]    = useState(restaurant?.promoted    ?? false);
   const nameInputRef = useRef(null);   // useRef: auto-focus the name field when modal opens
   const fileInputRef = useRef(null); // A reference to the hidden file input
 
@@ -95,6 +96,7 @@ export default function RestaurantModal({ restaurant, onSave, onClose }) {
     // Only append coordinates if the user actually typed them
     if (lat !== '') dataToSave.lat = Number(lat);
     if (lng !== '') dataToSave.lng = Number(lng);
+    dataToSave.promoted = promoted;
 
     onSave(dataToSave);
   }
@@ -179,6 +181,27 @@ return (
                     🗑️ Remove
                 </span>
               </div>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Promotion</label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <input
+                type="checkbox"
+                id="promoted"
+                checked={promoted}
+                onChange={e => setPromoted(e.target.checked)}
+                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+              />
+              <label htmlFor="promoted" style={{ fontSize: '0.9rem', color: 'var(--text-primary)', textTransform: 'none', letterSpacing: 'normal', fontWeight: '500', cursor: 'pointer' }}>
+                Promote this restaurant
+              </label>
+            </div>
+            {promoted && (
+              <p style={{ fontSize: '0.78rem', color: 'var(--danger-text)', marginTop: '8px' }}>
+                ⚠️ Promoting your restaurant will cost an extra 300₪
+              </p>
             )}
           </div>
 

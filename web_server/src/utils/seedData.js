@@ -13,6 +13,7 @@ const seedRestaurants = [
         image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&auto=format&fit=crop",
         lat: 32.0853, // Tel Aviv Center
         lng: 34.7818,
+        promoted: true,
         products: [
             { name: "Margherita", price: 55, description: "Classic tomato sauce, fresh mozzarella, and basil.", image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&auto=format&fit=crop" },
             { name: "Pepperoni", price: 65, description: "Tomato sauce, mozzarella, and spicy pepperoni.", image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500&auto=format&fit=crop" },
@@ -46,6 +47,7 @@ const seedRestaurants = [
         image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600&auto=format&fit=crop",
         lat: 32.1093, // Ramat Aviv
         lng: 34.8030,
+        promoted: true,
         products: [
             { name: "Salmon Avocado Roll", price: 45, description: "Fresh salmon and avocado inside-out.", image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500&auto=format&fit=crop" },
             { name: "Spicy Tuna Crunch", price: 48, description: "Tuna, spicy mayo, topped with crispy panko.", image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=500&auto=format&fit=crop" },
@@ -166,6 +168,7 @@ const seedRestaurants = [
         image: "https://images.unsplash.com/photo-1580651315530-69c8e0026377?w=600&auto=format&fit=crop",
         lat: 32.0853, // Tel Aviv Center
         lng: 34.7818,
+        promoted: true,
         products: [
             { name: "Bibimbap", price: 65, description: "Rice topped with veggies, beef, and egg.", image: "https://images.unsplash.com/photo-1580651315530-69c8e0026377?w=500&auto=format&fit=crop" },
             { name: "Korean Fried Chicken", price: 55, description: "Sticky, spicy, and sweet crispy chicken.", image: "https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?w=500&auto=format&fit=crop" },
@@ -249,6 +252,7 @@ const seedRestaurants = [
         image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=600&auto=format&fit=crop",
         lat: 32.0792, // Rothschild Blvd
         lng: 34.7738,
+        promoted: true,
         products: [
             { name: "Spaghetti Carbonara", price: 68, description: "Pancetta, egg yolk, and pecorino cheese.", image: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=500&auto=format&fit=crop" },
             { name: "Fettuccine Alfredo", price: 65, description: "Rich cream and parmesan sauce.", image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=500&auto=format&fit=crop" },
