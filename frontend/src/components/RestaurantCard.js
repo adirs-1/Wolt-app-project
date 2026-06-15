@@ -1,13 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getUserFromToken } from '../utils/auth'; // Importing our custom JWT decoder utility
 
-export default function RestaurantCard({ restaurant, onEdit, onDelete }) {
+// BUG FIX: Removed the local import of getUserFromToken. 
+// We rely entirely on the 'currentUser' prop passed from HomePage to prevent conflicts.
+export default function RestaurantCard({ restaurant, onEdit, onDelete, currentUser }) {
   const navigate = useNavigate();
-  // Get the current user to verify roles
-  const currentUser = getUserFromToken();
 
-  const { id, name, description, image, category, distance } = restaurant;
+  // Extract the necessary fields, specifically adding 'ownerId' which comes from the server
+  const { id, name, description, image, category, distance, ownerId } = restaurant;
 
   function handleClick() {
     navigate(`/restaurants/${id}`);
@@ -23,6 +23,9 @@ export default function RestaurantCard({ restaurant, onEdit, onDelete }) {
     onDelete(id);
   }
 
+  // Check if someone is logged in AND if their exact unique ID matches the ownerId of THIS specific restaurant.
+  const isOwnerOfThisRestaurant = currentUser && currentUser.id === ownerId;
+
   return (
     <div className="restaurant-card" onClick={handleClick}>
       {image
@@ -30,7 +33,8 @@ export default function RestaurantCard({ restaurant, onEdit, onDelete }) {
         : <div className="restaurant-card-img-placeholder">🍽️</div>
       }
 
-      {currentUser && currentUser.role === 'owner' && (
+      {/* Conditionally render the edit/delete buttons ONLY if the user actually owns this restaurant */}
+      {isOwnerOfThisRestaurant && (
         <div className="restaurant-card-actions">
           <button className="card-icon-btn edit" onClick={handleEdit} title="Edit">✏️</button>
           <button className="card-icon-btn delete" onClick={handleDelete} title="Delete">🗑️</button>
@@ -43,7 +47,6 @@ export default function RestaurantCard({ restaurant, onEdit, onDelete }) {
         <div className="restaurant-card-meta d-flex justify-content-between align-items-center">
           {category && <span className="category-badge">{category}</span>}
           
-          {/* NEW: Display the distance if it exists and is valid */}
           {distance !== undefined && distance !== Infinity && (
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
               📍 {distance < 1 ? '< 1 km' : `${distance.toFixed(1)} km`}

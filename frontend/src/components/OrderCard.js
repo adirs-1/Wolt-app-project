@@ -18,7 +18,7 @@ export default function OrderCard({ order }) {
       <div className="order-card-header">
         <div>
           <div className="order-restaurant-name">
-            ש🍽️ Restaurant order {shortId}
+            🍽️ Restaurant order {shortId}
           </div>
           <div className="order-date" style={{ marginTop: 2 }}>
             Restaurant ID: {restaurantId?.slice(-8) ?? '—'}

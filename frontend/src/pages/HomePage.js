@@ -9,7 +9,8 @@ const CATEGORIES = ['All', 'Pizza', 'Sushi', 'Burgers', 'Salads', 'Asian', 'Dess
 
 const PAGE_SIZE = 5;
 
-function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete }) {
+// Passed currentUser down so the card knows if it belongs to the logged-in user
+function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete, currentUser }) {
   const [showAll,    setShowAll]    = useState(false);
   const [startIndex, setStartIndex] = useState(0);
 
@@ -54,7 +55,13 @@ function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete }) {
 
       <div className="restaurant-grid">
         {(showAll ? items : page).map(r => (
-          <RestaurantCard key={r.id} restaurant={r} onEdit={onEdit} onDelete={onDelete} />
+          <RestaurantCard 
+            key={r.id} 
+            restaurant={r} 
+            onEdit={onEdit} 
+            onDelete={onDelete} 
+            currentUser={currentUser} 
+          />
         ))}
       </div>
     </div>
@@ -125,7 +132,9 @@ export default function HomePage() {
           const updated = await res.json();
           setRestaurants(prev => prev.map(r => r.id === updated.id ? updated : r));
         } else {
-          setError('Failed to update restaurant.');
+          // If the server returns 403 Forbidden (Ownership issue), show it
+          const errData = await res.json().catch(() => ({}));
+          setError(errData.error || 'Failed to update restaurant.');
         }
       } else {
         const res = await api.post('/api/restaurants', data);
@@ -151,7 +160,9 @@ export default function HomePage() {
       if (res.ok || res.status === 204) {
         setRestaurants(prev => prev.filter(r => r.id !== id));
       } else {
-        setError('Failed to delete restaurant.');
+        // If the server returns 403 Forbidden (Ownership issue), show it
+        const errData = await res.json().catch(() => ({}));
+        setError(errData.error || 'Failed to delete restaurant.');
       }
     } catch {
       setError('Network error.');
@@ -209,6 +220,7 @@ export default function HomePage() {
           items={nearbyRestaurants}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          currentUser={currentUser}
         />
       )}
 
@@ -220,6 +232,7 @@ export default function HomePage() {
           items={promotedRestaurants}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          currentUser={currentUser}
         />
       )}
 
@@ -230,6 +243,7 @@ export default function HomePage() {
         items={allRestaurants}
         onEdit={handleEdit}
         onDelete={handleDelete}
+        currentUser={currentUser}
       />
 
       {allRestaurants.length === 0 && (
@@ -257,8 +271,17 @@ export default function HomePage() {
           className="fab"
           title="Add restaurant"
           onClick={() => { setEditTarget(null); setShowModal(true); }}
+          // Pill-shaped button with text
+          style={{
+            width: 'auto',
+            padding: '0 24px',
+            borderRadius: '28px',
+            fontWeight: '600',
+            fontSize: '1.1rem',
+            gap: '8px'
+          }}
         >
-          +
+          <span style={{ fontSize: '1.4rem' }}>+</span> Add a restaurant
         </button>
       )}
 

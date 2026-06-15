@@ -14,6 +14,9 @@ import Login               from './components/Login';
 import Register            from './components/Register';
 import ProfilePage         from './pages/ProfilePage';
 
+// Import the actual My Restaurants Page that we just created
+import MyRestaurantsPage   from './pages/MyRestaurantsPage';
+
 /**
  * @description The root application component managing theme and routing.
  */
@@ -47,6 +50,14 @@ export default function App() {
           <Route path="/orders" element={
             <ProtectedRoute>
               <OrderHistoryPage />
+            </ProtectedRoute>
+          } />
+
+          {/* Protected Route for the owner's restaurant management page. 
+              Now points directly to our new MyRestaurantsPage component! */}
+          <Route path="/my-restaurants" element={
+            <ProtectedRoute>
+              <MyRestaurantsPage />
             </ProtectedRoute>
           } />
 
