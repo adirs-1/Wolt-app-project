@@ -114,6 +114,14 @@ export default function TopNav({ theme, onToggleTheme }) {
 
       {/* RIGHT SECTION: Navigation Links, Theme Toggle, User Avatar */}
       <div className="nav-right">
+        
+        {/* Show 'My Restaurants' link ONLY if the user is an owner */}
+        {token && user?.role === 'owner' && (
+          <span className="nav-orders-link" onClick={() => navigate('/my-restaurants')}>
+            My Restaurants
+          </span>
+        )}
+
         {token && (
           <span className="nav-orders-link" onClick={() => navigate('/orders')}>
             My Orders

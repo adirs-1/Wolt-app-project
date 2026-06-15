@@ -13,10 +13,14 @@ export default function RestaurantModal({ restaurant, onSave, onClose }) {
   const [name,        setName]        = useState(restaurant?.name        ?? '');
   const [description, setDescription] = useState(restaurant?.description ?? '');
   const [category,    setCategory]    = useState(restaurant?.category    ?? '');
-  const [image,       setImage]    = useState(restaurant?.image    ?? '');
+  const [image,       setImage]       = useState(restaurant?.image       ?? '');
   const [error,       setError]       = useState('');
-  const [lat,         setLat]         = useState(restaurant?.lat         ?? '');
-  const [lng,         setLng]         = useState(restaurant?.lng         ?? '');
+  
+  // LOGIC EXPLANATION: If editing, use existing lat/lng. 
+  // If creating new, default to Tel Aviv center coordinates.
+  const [lat,         setLat]         = useState(restaurant?.lat         ?? '32.0853');
+  const [lng,         setLng]         = useState(restaurant?.lng         ?? '34.7818');
+  
   const [promoted,    setPromoted]    = useState(restaurant?.promoted    ?? false);
   const nameInputRef = useRef(null);   // useRef: auto-focus the name field when modal opens
   const fileInputRef = useRef(null); // A reference to the hidden file input
@@ -25,7 +29,6 @@ export default function RestaurantModal({ restaurant, onSave, onClose }) {
     nameInputRef.current?.focus();
   }, []);
   
-  
   /**
    * @description Handles the file upload, validates it is a JPG, and converts it to a Base64 string.
    */
@@ -33,7 +36,7 @@ export default function RestaurantModal({ restaurant, onSave, onClose }) {
     const file = e.target.files[0];
     if (!file) return;
 
-// Validate file size BEFORE reading it (Limit: 3MB)
+    // Validate file size BEFORE reading it (Limit: 3MB)
     const maxSize = 3 * 1024 * 1024; // 3MB in bytes
     if (file.size > maxSize) {
         setError('Image file is too large. Please upload an image smaller than 3MB.');
@@ -93,7 +96,7 @@ export default function RestaurantModal({ restaurant, onSave, onClose }) {
         image 
     };
 
-    // Only append coordinates if the user actually typed them
+    // Only append coordinates if the user actually typed them (or left the default)
     if (lat !== '') dataToSave.lat = Number(lat);
     if (lng !== '') dataToSave.lng = Number(lng);
     dataToSave.promoted = promoted;
@@ -106,7 +109,7 @@ export default function RestaurantModal({ restaurant, onSave, onClose }) {
     if (e.target === e.currentTarget) onClose();
   }
 
-return (
+  return (
     <div className="modal-overlay" onClick={handleBackdropClick}>
       <div className="modal-box">
         <div className="modal-title">
@@ -140,10 +143,13 @@ return (
             <div className="form-group flex-fill">
               <label className="form-label">Latitude (lat)</label>
               <input type="number" step="any" className="form-input" value={lat} onChange={e => setLat(e.target.value)} placeholder="e.g. 32.0853" />
+              {/* Show a hint only when creating a new restaurant so the user understands why the value is pre-filled */}
+              {!isEditing && <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px' }}>Default: Tel Aviv Center</div>}
             </div>
             <div className="form-group flex-fill">
               <label className="form-label">Longitude (lng)</label>
               <input type="number" step="any" className="form-input" value={lng} onChange={e => setLng(e.target.value)} placeholder="e.g. 34.7818" />
+              {!isEditing && <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px' }}>Default: Tel Aviv Center</div>}
             </div>
           </div>
 
