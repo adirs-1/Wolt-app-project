@@ -35,7 +35,7 @@ export default function RestaurantModal({ restaurant, onSave, onClose }) {
 // Validate file size BEFORE reading it (Limit: 3MB)
     const maxSize = 3 * 1024 * 1024; // 3MB in bytes
     if (file.size > maxSize) {
-        setError('Image file is too large. Please upload an image smaller than 5MB.');
+        setError('Image file is too large. Please upload an image smaller than 3MB.');
         e.target.value = ''; 
         return;
     }
@@ -145,7 +145,6 @@ return (
             </div>
           </div>
 
-          {/* FIX (Task 3): Elegant File Upload Button */}
           <div className="form-group">
             <label className="form-label">Restaurant Image (JPG only)</label>
             

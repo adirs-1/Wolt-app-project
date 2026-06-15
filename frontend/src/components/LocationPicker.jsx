@@ -49,7 +49,6 @@ export default function LocationPicker({ userId, initialLat, initialLng }) {
       setUserLocation({ lat: numLat, lng: numLng });
       setShowLocMenu(false); 
 
-      // FIX (Task 1): Dispatch a custom event so other components know the location changed!
       window.dispatchEvent(new Event('userLocationChanged'));
       
     } catch (err) {

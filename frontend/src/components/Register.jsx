@@ -54,8 +54,8 @@ const Register = () => {
         const file = e.target.files[0];
         if (!file) return;
 
-        if (file.size > 5 * 1024 * 1024) {
-            setError('Image is too large. Max 5MB.');
+        if (file.size > 3 * 1024 * 1024) {
+            setError('Image is too large. Please upload an image smaller than 3MB.');
             e.target.value = ''; return;
         }
         if (file.type !== 'image/jpeg' && file.type !== 'image/jpg') {
