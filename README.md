@@ -114,7 +114,7 @@ docker compose down
 ## 📸 Application Screenshots
 
 ### 1. The Development Workflow (Jira)
-![Jira Workflow](./data/jira_board (2).png)
+![Jira Workflow](./data/jira_board.png)
 
 ### 2. System Startup (Docker Compose)
 ![Docker Build](./data/docker_build1.png)
