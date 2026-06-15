@@ -7,7 +7,7 @@ import { calculateDistance } from '../utils/geo';
 
 const CATEGORIES = ['All', 'Pizza', 'Sushi', 'Burgers', 'Salads', 'Asian', 'Desserts', 'Vegan', 'Mexican', 'Italian', 'Other'];
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 4;
 
 // Passed currentUser down so the card knows if it belongs to the logged-in user
 function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete, currentUser }) {
@@ -77,6 +77,10 @@ export default function HomePage() {
   const [editTarget,     setEditTarget]     = useState(null);
   const [userLocation,   setUserLocation]   = useState(null);
 
+  // Two states to handle the success toast creation and its fade-out animation.
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [toastOpacity,     setToastOpacity]     = useState(1);
+
   const categoryBarRef = useRef(null);
   const currentUser = getUserFromToken();
 
@@ -141,6 +145,20 @@ export default function HomePage() {
         if (res.ok) {
           const created = await res.json();
           setRestaurants(prev => [...prev, created]);
+          
+          // Show the success toast when creation is successful.
+          setShowSuccessToast(true);
+          setToastOpacity(1); // Ensure it starts fully visible
+          
+          // Wait exactly 1 second, then trigger the fade out
+          setTimeout(() => {
+            setToastOpacity(0); 
+            // Wait 500ms for the CSS fade-out transition to finish before destroying the DOM element
+            setTimeout(() => {
+                setShowSuccessToast(false);
+            }, 500);
+          }, 1000);
+
         } else {
           setError('Failed to create restaurant.');
         }
@@ -292,6 +310,34 @@ export default function HomePage() {
           onClose={() => { setShowModal(false); setEditTarget(null); }}
         />
       )}
+
+      {/* LOGIC EXPLANATION: The custom styled Toast Notification. 
+          Positioned perfectly in the center, reacting to the opacity state for the fade-out effect. */}
+      {showSuccessToast && (
+        <div style={{
+          position: 'fixed',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          backgroundColor: 'var(--success-bg, #e8f5e9)',
+          color: 'var(--success-text, #2e7d32)',
+          border: '2px solid var(--success-text, #2e7d32)',
+          padding: '20px 40px',
+          borderRadius: '12px',
+          fontSize: '1.5rem',
+          fontWeight: 'bold',
+          zIndex: 9999,
+          boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+          opacity: toastOpacity,
+          transition: 'opacity 0.5s ease-out',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px'
+        }}>
+          ✅ Restaurant Added Successfully!
+        </div>
+      )}
+
     </div>
   );
 }
