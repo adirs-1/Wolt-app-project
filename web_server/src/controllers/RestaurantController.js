@@ -54,6 +54,7 @@ const RestaurantController = {
         if (data.image !== undefined) createData.image = data.image;
         if (data.lat !== undefined) createData.lat = data.lat;
         if (data.lng !== undefined) createData.lng = data.lng;
+        if (data.promoted !== undefined) createData.promoted = Boolean(data.promoted);
         const newRestaurant = RestaurantModel.createRestaurant(createData);
 
         // Assignment requirement: Return 201 Created with a Location header and empty body
@@ -92,6 +93,7 @@ const RestaurantController = {
         if (updateData.image !== undefined) safeUpdateData.image = updateData.image;
         if (updateData.lat !== undefined) safeUpdateData.lat = updateData.lat;
         if (updateData.lng !== undefined) safeUpdateData.lng = updateData.lng;
+        if (updateData.promoted !== undefined) safeUpdateData.promoted = Boolean(updateData.promoted);
         // Edge case: If the client sent a completely irrelevant body (e.g., {"fifi": "blabla"})
         // safeUpdateData will be empty. We should let them know they sent bad data.
         if (Object.keys(safeUpdateData).length === 0) {
