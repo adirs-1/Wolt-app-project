@@ -1,203 +1,142 @@
-# Advanced-programming-Wolt-project - Part 3
-A Jira project in advanced programming course - Collaborative Filtering Recommendation System.
+# Advanced Programming Wolt Project - Part 4 (Full-Stack Application)
+A comprehensive Full-Stack food delivery application (Wolt Clone) built for the Advanced Programming course. 
 
-## Part 3: Node.js MVC Web Server
+This phase (Part 4) introduces a complete **React.js Frontend**, seamlessly integrated with the **Node.js/Express REST API** (Part 3) and the **C++ TCP Recommendation Engine** (Part 2).
 
-Exercise 3 adds a RESTful web server built with **Node.js + Express** in a strict **MVC architecture**. It exposes a JSON API for a Wolt-style food delivery application, backed by in-memory storage. It also connects to the C++ TCP server from Exercise 2 to record product views in the recommendation engine.
+## 🏗️ Team Workflow & Development Process
+To successfully manage the complexity of a microservices architecture, our team followed an agile-oriented workflow:
+1. **Task Management (Jira):** We divided the project into specific Epics (*User Authentication & Security*, *Core Architecture, Routing & UI Layout*, *Restaurants, Discovery & Ordering*, and *DevOps & Project Delivery*). Each feature was broken down into manageable tasks and tracked on our Jira board.
+2. **Version Control (Git & GitHub):** We utilized specific feature and fix branches (e.g., `feature/Epic-1-register`, `feature/restaurant-browsing`, and `fix/bug-fixes-restaurants`). Code was merged into the main branch only after ensuring it didn't break existing API contracts.
+3. **API-First Approach:** Before building the React components, we agreed on the JSON structures the Node.js server would return. This allowed the Frontend and Backend to be developed in parallel.
+4. **Integration & Containerization:** We used Docker Compose to orchestrate all three layers simultaneously, ensuring the environment is identical across all developers' machines.
 
-### Architecture
+## 📐 System Architecture
 
-```
-Request → Routes → Middleware → Controller → Model → Response
+The application is built using a Microservices Architecture:
+
+```text
+[ React.js Frontend ]  <-- HTTP/REST (JSON) -->  [ Node.js/Express API ]  <-- TCP Socket -->  [ C++ Rec Engine ]
+     (Port 3000)                                      (Port 8000)                                (Port 8080)
 ```
 
 | Layer | Location | Role |
 |---|---|---|
-| Routes | `src/routes/` | Map HTTP method + URL to a controller function |
-| Middleware | `src/middlewares/AuthMiddleware.js` | Validate the `x-user-id` header before protected routes |
-| Controllers | `src/controllers/` | Handle request logic, call models, return HTTP responses |
-| Models | `src/models/` | In-memory data store + CRUD operations per resource |
-| Services | `src/services/TcpClientService.js` | TCP socket client — sends commands to the C++ server |
+| **Frontend** | `frontend/src/` | Client-side UI, routing (`react-router-dom`), state management, JWT storage, distance calculation. |
+| **Routes** | `web_server/src/routes/` | Map HTTP method + URL to a controller function. |
+| **Middleware** | `web_server/src/middlewares/` | Validate the `Authorization: Bearer <token>` header before protected routes. |
+| **Controllers** | `web_server/src/controllers/` | Handle request logic, call models, update C++ server via TCP, return HTTP responses. |
+| **Models** | `web_server/src/models/` | In-memory data store + CRUD operations per resource (Users, Restaurants, Products, Orders). |
+| **Services** | `web_server/src/services/` | `TcpClientService.js` — translates UUIDs to stable integers and manages TCP communication with the C++ server. |
 
-All data is **volatile** (in-memory arrays). Restarting the container resets all users, restaurants, products, and orders. **However, you must manually delete the user_views.txt file that was created before a fresh new run.**
-
----
-
-### API Endpoints
-
-#### Users — `/api/users`
-Handles registration and profile retrieval.
-- `POST /api/users` — Register a new user. Required body fields: `name`, `email`, `password`, `phone`. Returns `201 Created`.
-- `GET /api/users/:id` — Fetch a user's profile by ID. Returns `200 OK` with the user object, or `404` if not found.
-
-> **Security note:** The `password` field is never included in any response — not on registration, not on profile retrieval.
-
-#### Tokens — `/api/tokens`
-Handles login (authentication).
-- `POST /api/tokens` — Login with `email` + `password`. Returns `200 OK` with `{ id }` (the user's ID) on success, `401` on wrong password, or `404` if the user doesn't exist.
-- Authenticated routes require the `x-user-id` header to be set to the user ID returned here.
-
-#### Restaurants — `/api/restaurants`
-Full CRUD for restaurants. No authentication required.
-- `GET /api/restaurants` — List all restaurants.
-- `POST /api/restaurants` — Create a new restaurant. Requires `name` in the body. Returns `201 Created` with a `Location` header.
-- `GET /api/restaurants/:id` — Get a single restaurant by ID.
-- `PATCH /api/restaurants/:id` — Update restaurant fields. Returns `204 No Content`.
-- `DELETE /api/restaurants/:id` — Delete a restaurant and all its products (cascade). Returns `204 No Content`.
-
-#### Products (Menu) — `/api/restaurants/:id/products`
-Products are always scoped to their parent restaurant. A product from restaurant A cannot be accessed or modified via restaurant B's URL.
-- `GET /api/restaurants/:id/products` — Get all products on the restaurant's menu.
-- `POST /api/restaurants/:id/products` — Add a new product. Requires `name`. Returns `201 Created`.
-- `GET /api/restaurants/:id/products/:pId` — Get a single product. If a user is logged in (`x-user-id` header present), this call sends a `POST <userId> <productId>` command (if this is the user's very first product view) or a `PATCH <userId> <productId>` command (for all subsequent views).
-- `PATCH /api/restaurants/:id/products/:pId` — Update product fields. Returns `204 No Content`.
-- `DELETE /api/restaurants/:id/products/:pId` — Delete a product. Returns `204 No Content`.
-
-#### Orders — `/api/orders`
-All order routes require authentication (`x-user-id` header). Users can only see and modify their own orders.
-- `POST /api/orders` — Create an order. Required body fields: `restaurantId` (must exist), `items` (non-empty array). Returns `201 Created`.
-- `GET /api/orders` — Get all orders for the logged-in user.
-- `GET /api/orders/:id` — Get a specific order (only if it belongs to the logged-in user).
-- `PATCH /api/orders/:id` — Update an order. Returns `204 No Content`.
-- `DELETE /api/orders/:id` — Delete an order. Returns `204 No Content`.
-
-#### Search — `/api/search/:query`
-- `GET /api/search/:query` — Case-insensitive search across all restaurants and products by `name` or `description`. Returns `{ restaurants: [...], products: [...] }`.
+All data in the Node.js server is **volatile** (in-memory arrays). Restarting the container resets all users, restaurants, products, and orders. The C++ server persists data in `data/user_views.txt`.
 
 ---
 
-### Data Models
+## ✨ Key Features (Frontend & Full-Stack)
+* **JWT Authentication & Security:** Secure registration and login. Protected routes (Profile, Order History) automatically redirect unauthenticated users.
+* **Role-Based Access Control (RBAC):**
+  * *Regular Users:* Browse, search, manage cart, and place orders.
+  * *Restaurant Owners:* Full CRUD capabilities via intuitive modals and Floating Action Buttons (FAB) to manage restaurants and menu items dynamically.
+* **Geolocation & Distance Sorting:** Dynamically calculates the exact distance (in km) between the user and restaurants using the *Haversine formula*, prioritizing "Near You" options.
+* **Global Search Engine:** A dedicated search page allowing users to find specific restaurants or individual dishes by name or description instantly.
+* **Smart Cart & Checkout:** Real-time cart updates, total calculation, and dynamic injection of the user's saved delivery coordinates.
+* **Order History & Profile Management:** Users can view or remove past orders, update personal details, change passwords, and update their saved geolocation.
+* **Image Uploads (Base64):** Built-in file processing with size and type validation for user avatars, restaurant covers, and product pictures.
+* **Dark/Light Mode & Responsive UI:** A CSS-variable-based theme toggler that changes the app's aesthetic instantly, paired with a fully mobile-responsive Grid layout.
+* **C++ Recommendation Engine Integration:** Viewing a product while logged in seamlessly triggers a background TCP request to the C++ Collaborative Filtering server to update user viewing matrices without interrupting the UI.
+---
 
-The following tables describe the fields for each resource. Fields marked with `*` are **required** on creation. All resources are assigned a UUID `id` automatically by the server.
+## 🔌 API Endpoints & C++ Integration
 
-#### User
+### Users — `/api/users`
+- `POST /api/users` — Register a new user with `name`, `email`, `password`, `phone`, `image`, `lat`, `lng`, and `role`. Returns a signed JWT token.
+- `GET /api/users/:id` — Fetch user profile (excluding password).
+- `PATCH /api/users/:id` — Update profile details or location coordinates.
+
+### Restaurants & Products (Menu)
+- `GET /api/restaurants` — List all restaurants (sorted by proximity if user location is available).
+- `GET /api/restaurants/:id/products/:pId` — View product details. If authenticated, triggers a background TCP request to the C++ server (`POST` for the first view ever, `PATCH` for subsequent views).
+
+### Orders — `/api/orders`
+- `POST /api/orders` — Create an order with items, total, and delivery coordinates. Requires authentication.
+
+---
+
+## 📊 Data Models
+
+### User
 | Field | Type | Notes |
 |---|---|---|
 | `id` | string (UUID) | Auto-generated |
 | `name`* | string | Display name |
-| `email`* | string | Must be unique |
-| `password`* | string | **Never returned in any response** |
+| `email`* | string | Unique login credential |
+| `password`* | string | Encrypted/hidden (Never returned) |
 | `phone`* | string | Contact number |
+| `lat`* / `lng`* | number | Geolocation coordinates |
+| `role`* | string | `regular` or `owner` |
 
-#### Restaurant
+### Restaurant
 | Field | Type | Notes |
 |---|---|---|
 | `id` | string (UUID) | Auto-generated |
 | `name`* | string | Restaurant name |
-| `description` | string | Optional description (used in search) |
-| `phone` | string | Optional contact number |
-| `address` | string | Optional address |
-
-#### Product
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string (UUID) | Auto-generated |
-| `restaurantId` | string (UUID) | Set automatically from the URL — cannot be changed |
-| `name`* | string | Product / dish name |
-| `price` | number | Optional price |
-| `description` | string | Optional description (used in search) |
-
-#### Order
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string (UUID) | Auto-generated |
-| `userId` | string (UUID) | Set automatically from the `x-user-id` header — cannot be changed |
-| `restaurantId`* | string (UUID) | Must reference an existing restaurant |
-| `items`* | array | Non-empty array of order items |
-| *(any extra fields)* | any | Additional fields (e.g. `status`) can be added via `PATCH` |
+| `description` | string | Used in search keywords |
+| `lat` / `lng` | number | Location for distance mapping |
+| `promoted` | boolean | Highlights the restaurant in a dedicated carousel |
 
 ---
 
-### C++ Recommendation Engine Integration
-When an authenticated user views a product (`GET /api/restaurants/:id/products/:pId` with the `x-user-id` header set), the Node.js server opens a TCP socket to the C++ server and sends one of two commands:
+## 🚀 How to Build and Run the Application
 
-- **First product view ever** (user has no history in the recommendation engine yet) → `POST <userId> <productId>`
-- **Any subsequent view** (user already has an entry in the recommendation engine) → `PATCH <userId> <productId>`
+### 1. Prerequisites
+* [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+* Ensure ports `3000`, `8000`, and `8080` are free on your machine.
 
-User UUIDs and product UUIDs are mapped to stable integers for C++ compatibility. If the C++ server is unreachable, the error is caught silently and the product details are still returned to the client normally.
-
-When a NON authenticated user views a product (`GET /api/restaurants/:id/products/:pId` ), the Node.js server DOESN'T open a TCP socket to the C++ server. The Node.js server just returns the product's JSON without adding the user to user_views.txt file. 
-
----
-
-### Supported Commands on C++ server
-* **`POST [userid] [productid 1] [productid 2] ...`**
-  Creates a new user profile and associates them with an initial list of viewed products. Returns `201 Created` upon success, or `404 Not Found` if the user already exists.
-* **`PATCH [userid] [productid 1] [productid 2] ...`**
-  Appends new product IDs to an existing user's viewing history. Returns `204 No Content` upon success, or `404 Not Found` if the user does not exist.
-* **`GET [userid] [productid]`**
-  Outputs up to 10 product recommendations for the given user based on the target product and the viewing history of similar users. Returns `200 Ok\n\n[list of IDs]\n` upon success, or `404 Not Found` if the user does not exist.
-* **`DELETE [userid] [productid 1] [productid 2] ...`**
-  Removes specific product IDs from an existing user's viewing history. Returns `204 No Content` upon success, or `404 Not Found` if the user or any specified product does not exist.
-* **`HELP`**
-  Displays the list of available commands and instructions.
-
-*(Note: The server reads incoming network streams and expects lines to be clean. Trailing protocol delimiters like `\n` or `\r` are stripped by the server before processing).*
-
----
-
-## Docker Environment
-
-This project includes a Dockerized environment to ensure consistent compilation, networking, and testing across different operating systems.
-
-### Prerequisites
-* [Docker](https://www.docker.com/) installed and running on your machine.
-
-## Building and Running the Application - using Docker Compose
-
-This project supports one execution mode: the full application stack (C++ TCP server + Node.js web server). All commands run in a **single terminal** from the project root directory.
-
-### Full Application Stack (C++ Server + Node.js Web Server):
-
-#### First Time Execution / Recompilation:
+### 2. Build and Start the System
+Open a terminal in the root directory of the project and run:
 ```bash
 docker compose up --build -d
 ```
-This builds and **starts** both the C++ TCP recommendation server (port `8080`) and the Node.js MVC web server (port `3000`) in the background. The terminal is free immediately. The web server is available at `http://localhost:3000`.
+*This command compiles the C++ server, installs Node.js/React dependencies, and launches all containers in the background.*
 
-#### Subsequent Runs (No Recompilation):
-```bash
-docker compose up -d
-```
+### 3. Accessing the Application
+* **Frontend Web App UI:** Open your browser and go to `http://localhost:3000`
+* **Backend REST API:** Available at `http://localhost:8000`
 
-#### Shutting Down:
+### 4. Shutting Down
+To gracefully stop the application and clean up containers, run:
 ```bash
 docker compose down
 ```
 
-#### Resetting the Database (Starting Fresh from Scratch):
-To wipe out the saved C++ server history file and completely reset the data state, first stop the containers, then delete the file user_views.txt that sits in the data folder
-
 ---
 
-### Application Screenshots - Part 3
+## 📸 Application Screenshots
 
-### 1. Shutting Down Containers
-Gracefully stopping all running containers using `docker compose down`.
+### 1. The Development Workflow (Jira)
+![Jira Workflow](./data/jira_board (2).png)
 
-![Docker Compose Down](./data/docker%20compose%20down.png)
+### 2. System Startup (Docker Compose)
+![Docker Build](./data/docker_build1.png)
+![Docker Build](./data/docker_build2.png)
 
-### 2. First Time Build — Part 1
-Building all Docker images (`server`, `client`, `web`) for the first time using `docker compose up --build`.
+### 3. Registration & Authentication Workflow (must fill all fields correctly!)
+![Register Screen](./data/register_screen1.png)
+![Register Screen](./data/register_screen2.png)
 
-![Docker Build Part 1](./data/docker%20compose%20up%20part1.png)
+### 4. Home Page & Distance-Based Sorting
+![Home Page](./data/home_page.png)
+![Home Page](./data/home_page_promoted.png)
 
-### 3. First Time Build — Part 2
-All containers created and running successfully — C++ server, Python client, and Node.js web server.
+### 5. Dark Mode Toggle
+![Dark Mode](./data/dark_mode.png)
 
-![Docker Build Part 2](./data/docker%20compose%20up%20part2.png)
+### 6. Restaurant Menu & Order History
+![Menu](./data/menu_cart.png)
+![Cart](./data/menu_cart2.png)
 
-### 4. Web API Demo — Part 1
-Registering a user, logging in, creating a restaurant (201 + Location header), and listing all restaurants.
+### 7. Restaurant Owner Dashboard (CRUD Operations enabled when logged in as resturant owner)
+![Owner CRUD](./data/owner_crud.png)
 
-![API Demo Part 1](./data/run1.png)
-
-### 5. Web API Demo — Part 2
-Adding a product (201 + Location header), searching by query, and viewing a product as an authenticated user (triggers C++ recommendation engine).
-
-![API Demo Part 2](./data/run2.png)
-
-### 6. Jira Project Board
-Project management and task tracking demonstrating agile workflow throughout the assignment.
-
-![Jira Board](./data/jira%20board.png)
+### 8. Global Search Results (Restaurants & Dishes)
+![Search Page](./data/search_results.png)
