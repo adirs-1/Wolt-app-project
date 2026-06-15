@@ -232,11 +232,11 @@ const seedRestaurants = [
         name: "Burrito Boys",
         category: "Mexican",
         description: "Massive burritos built your way.",
-        image: "https://images.unsplash.com/photo-1584286595398-a59f21d313f5?w=600&auto=format&fit=crop",
+        image: "https://images.unsplash.com/photo-1629793980446-192d630f0dbe?w=600&auto=format&fit=crop",
         lat: 32.0830, // Ibn Gabirol, TLV
         lng: 34.7800,
         products: [
-            { name: "Spicy Beef Burrito", price: 58, description: "Ground beef, hot salsa, and beans.", image: "https://images.unsplash.com/photo-1584286595398-a59f21d313f5?w=500&auto=format&fit=crop" },
+            { name: "Spicy Beef Burrito", price: 58, description: "Ground beef, hot salsa, and beans.", image: "https://images.unsplash.com/photo-1731090389603-d63060ee08a6?w=600&auto=format&fit=crop" },
             { name: "Veggie Fajita Bowl", price: 52, description: "Peppers, onions, rice, and sour cream.", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop" },
             { name: "Quesadilla", price: 45, description: "Melted cheese in a grilled flour tortilla.", image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&auto=format&fit=crop" },
             { name: "Salsa Verde", price: 10, description: "Side of tangy green salsa.", image: "https://images.unsplash.com/photo-1513442542250-854d436a73f2?w=500&auto=format&fit=crop" },
