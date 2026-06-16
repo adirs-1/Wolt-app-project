@@ -21,7 +21,7 @@ import MyRestaurantsPage   from './pages/MyRestaurantsPage';
  * @description The root application component managing theme and routing.
  */
 export default function App() {
-  // Logic: Force 'dark' mode as the absolute default for new users.
+  // Force 'dark' mode as the absolute default for new users.
   // If the user hasn't actively saved a theme before, it defaults to 'dark'.
   const savedTheme = localStorage.getItem('theme') || 'dark';
   const [theme, setTheme] = useState(savedTheme);

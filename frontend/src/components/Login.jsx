@@ -70,9 +70,7 @@ const Login = () => {
             console.log('Logged in successfully! Token saved.');
             // Redirect the user to the home page after saving the token
             navigate('/home');
-
-            // Future task: Redirect the user to the HomePage here
-
+            
         } catch (err) {
             // Network error
             setError('Network error. Could not connect to the server.');
@@ -81,7 +79,7 @@ const Login = () => {
 
 return (
         <div className="container mt-5">
-            {/* NEW: Centering wrapper with a maximum width for an elegant look */}
+            {/* Centering wrapper with a maximum width for an elegant look */}
             <div style={{ maxWidth: '500px', margin: '0 auto' }}>
                 <h2 className="text-center mb-4">Login to Wolt</h2>
                 
