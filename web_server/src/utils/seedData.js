@@ -18,7 +18,6 @@ const seedRestaurants = [
             { name: "Margherita", price: 55, description: "Classic tomato sauce, fresh mozzarella, and basil.", image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&auto=format&fit=crop" },
             { name: "Pepperoni", price: 65, description: "Tomato sauce, mozzarella, and spicy pepperoni.", image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500&auto=format&fit=crop" },
             { name: "Truffle Mushroom", price: 72, description: "White base, wild mushrooms, and truffle oil.", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 1 (Garlic Bread - no longer a woman!)
             { name: "Garlic Bread", price: 28, description: "Freshly baked dough with garlic and olive oil.", image: "https://images.unsplash.com/photo-1619535860434-ba1d8fa12536?w=500&auto=format&fit=crop" },
             { name: "Tiramisu", price: 35, description: "Classic Italian coffee-flavored dessert.", image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500&auto=format&fit=crop" }
         ]
@@ -51,10 +50,8 @@ const seedRestaurants = [
         products: [
             { name: "Salmon Avocado Roll", price: 45, description: "Fresh salmon and avocado inside-out.", image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500&auto=format&fit=crop" },
             { name: "Spicy Tuna Crunch", price: 48, description: "Tuna, spicy mayo, topped with crispy panko.", image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 2 (Nigiri Platter)
             { name: "Nigiri Platter", price: 85, description: "Chef's selection of 6 premium nigiri.", image: "https://images.unsplash.com/photo-1583623025817-d180a2221d0a?w=500&auto=format&fit=crop" },
             { name: "Edamame", price: 22, description: "Steamed soybeans with sea salt.", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 2 (Mochi)
             { name: "Mochi Ice Cream", price: 25, description: "Japanese sweet rice dough filled with ice cream.", image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&auto=format&fit=crop" }
         ]
     },
@@ -67,7 +64,6 @@ const seedRestaurants = [
         lng: 34.9983,
         products: [
             { name: "Dragon Roll", price: 55, description: "Eel, cucumber, topped with avocado.", image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 3 (Rainbow Roll)
             { name: "Rainbow Roll", price: 58, description: "Crab mix topped with assorted sashimi.", image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=500&auto=format&fit=crop" },
             { name: "Miso Soup", price: 18, description: "Traditional tofu and seaweed soup.", image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=500&auto=format&fit=crop" },
             { name: "Vegetarian Roll", price: 38, description: "Avocado, cucumber, and carrot.", image: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=500&auto=format&fit=crop" },
@@ -85,9 +81,7 @@ const seedRestaurants = [
         lng: 35.2137,
         products: [
             { name: "Classic Smash", price: 48, description: "Double beef patty, cheddar, pickles, and secret sauce.", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 4 (Bacon BBQ Burger)
             { name: "Bacon BBQ Burger", price: 58, description: "Smoked lamb bacon, onion rings, and BBQ sauce.", image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 4 (French Fries)
             { name: "French Fries", price: 18, description: "Crispy golden fries with sea salt.", image: "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=500&auto=format&fit=crop" },
             { name: "Onion Rings", price: 24, description: "Beer-battered crispy onion rings.", image: "https://images.unsplash.com/photo-1639024471283-03518883512d?w=500&auto=format&fit=crop" },
             { name: "Vanilla Milkshake", price: 28, description: "Thick vanilla bean shake.", image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500&auto=format&fit=crop" }
@@ -95,16 +89,14 @@ const seedRestaurants = [
     },
     {
         name: "Vegan Patty Co.",
-        category: "Vegan", // FIXED CATEGORY 5 (Burgers -> Vegan)
+        category: "Vegan", // CATEGORY 5 (Burgers -> Vegan)
         description: "100% Plant-based gourmet burgers.",
         image: "https://images.unsplash.com/photo-1520072959219-c595dc870360?w=600&auto=format&fit=crop",
         lat: 32.0645, // Florentin, TLV
         lng: 34.7705,
         products: [
             { name: "Beyond Burger", price: 55, description: "Plant-based patty that tastes like real beef.", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 5 (Crispy Mushroom)
             { name: "Crispy Mushroom", price: 48, description: "Deep-fried portobello mushroom burger.", image: "https://images.unsplash.com/photo-1625938146369-adc83368bda7?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 5 (Sweet Potato Fries)
             { name: "Sweet Potato Fries", price: 25, description: "Crispy sweet potato sticks.", image: "https://images.unsplash.com/photo-1585109649139-366815a0d713?w=500&auto=format&fit=crop" },
             { name: "Vegan Coleslaw", price: 15, description: "Cabbage and carrots in vegan mayo.", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&auto=format&fit=crop" },
             { name: "Oreo Shake", price: 30, description: "Vegan ice cream blended with Oreos.", image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500&auto=format&fit=crop" }
@@ -124,7 +116,6 @@ const seedRestaurants = [
             { name: "Chicken Caesar", price: 52, description: "Grilled chicken breast over fresh romaine.", image: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=500&auto=format&fit=crop" },
             { name: "Greek Salad", price: 42, description: "Feta, olives, tomatoes, and cucumbers.", image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&auto=format&fit=crop" },
             { name: "Green Detox Juice", price: 22, description: "Cold-pressed apple, celery, and spinach.", image: "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 6 (Fruit Bowl)
             { name: "Fruit Bowl", price: 30, description: "Seasonal fresh fruits with honey.", image: "https://images.unsplash.com/photo-1519999482648-25049ddd37b1?w=500&auto=format&fit=crop" }
         ]
     },
@@ -140,7 +131,6 @@ const seedRestaurants = [
             { name: "Tofu Power Bowl", price: 55, description: "Brown rice, crispy tofu, and roasted veggies.", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&auto=format&fit=crop" },
             { name: "Roasted Cauliflower", price: 35, description: "Oven-roasted with tahini.", image: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=500&auto=format&fit=crop" },
             { name: "Iced Tea", price: 15, description: "Unsweetened refreshing peach tea.", image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 7 (Chia Pudding)
             { name: "Chia Pudding", price: 28, description: "Chia seeds in almond milk with berries.", image: "https://images.unsplash.com/photo-1556881286-fc6915169721?w=500&auto=format&fit=crop" }
         ]
     },
@@ -174,7 +164,6 @@ const seedRestaurants = [
             { name: "Korean Fried Chicken", price: 55, description: "Sticky, spicy, and sweet crispy chicken.", image: "https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?w=500&auto=format&fit=crop" },
             { name: "Kimchi", price: 18, description: "Traditional spicy fermented cabbage.", image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=500&auto=format&fit=crop" },
             { name: "Tteokbokki", price: 45, description: "Spicy rice cakes.", image: "https://images.unsplash.com/photo-1559314809-0d155014e29e?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 8 (Bingsu)
             { name: "Bingsu", price: 38, description: "Korean shaved ice dessert.", image: "https://images.unsplash.com/photo-1553452118-621e1f860f43?w=500&auto=format&fit=crop" }
         ]
     },
@@ -203,7 +192,6 @@ const seedRestaurants = [
         lat: 34.8878, // Beer Sheva (Lat/Lng approximated for spread)
         lng: 31.2530,
         products: [
-            // FIXED IMAGE 9 (Pistachio Gelato)
             { name: "Pistachio Gelato (1 Pint)", price: 48, description: "Made with real Sicilian pistachios.", image: "https://images.unsplash.com/photo-1570197781417-0a8237580532?w=500&auto=format&fit=crop" },
             { name: "Dark Chocolate Gelato", price: 48, description: "Rich 70% dark chocolate.", image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=500&auto=format&fit=crop" },
             { name: "Waffle Cone", price: 8, description: "Handmade crispy waffle cone.", image: "https://images.unsplash.com/photo-1553177595-4de2bb0842b9?w=500&auto=format&fit=crop" },
@@ -257,7 +245,6 @@ const seedRestaurants = [
             { name: "Spaghetti Carbonara", price: 68, description: "Pancetta, egg yolk, and pecorino cheese.", image: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=500&auto=format&fit=crop" },
             { name: "Fettuccine Alfredo", price: 65, description: "Rich cream and parmesan sauce.", image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=500&auto=format&fit=crop" },
             { name: "Caprese Salad", price: 48, description: "Fresh mozzarella, tomatoes, and basil.", image: "https://images.unsplash.com/photo-1529312266912-b33cfce2eefd?w=500&auto=format&fit=crop" },
-            // FIXED IMAGE 10 (Focaccia - no longer a woman!)
             { name: "Focaccia", price: 24, description: "Warm Italian flatbread with rosemary.", image: "https://images.unsplash.com/photo-1529312266912-b33cfce2eefd?w=500&auto=format&fit=crop" },
             { name: "Panna Cotta", price: 35, description: "Creamy vanilla dessert with berry sauce.", image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500&auto=format&fit=crop" }
         ]

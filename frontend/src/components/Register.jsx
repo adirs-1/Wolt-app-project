@@ -170,8 +170,8 @@ const Register = () => {
             return;
         }
 
-        // If we reached here, validations passed! 
-        // Now we pack only the exactly required fields for your Node.js server
+        // If reached here, validations passed.
+        // Now pack only the exactly required fields for Node.js server
         // Included lat and lng in the payload
         const dataToSend = {
             name: formData.name,
@@ -203,7 +203,7 @@ const Register = () => {
                 localStorage.setItem('jwt_token', successData.token);
                 navigate('/');
             } else {
-                // Fallback route: If server doesn't send a token yet, redirect to login
+                // Fallback route: If server doesn't send a token, redirect to login
                 alert('Registration Successful! Please login.');
                 navigate('/login');
             }

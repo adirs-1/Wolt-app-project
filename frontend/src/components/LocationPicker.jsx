@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/api';
 
-// LOGIC EXPLANATION: A predefined dictionary mapping exact coordinates from seedData to human-readable names.
+// A predefined dictionary mapping exact coordinates from seedData to human-readable names.
 const KNOWN_LOCATIONS = [
   { name: 'Tel Aviv Center', lat: 32.0853, lng: 34.7818 },
   { name: 'Tel Aviv', lat: 32.0733, lng: 34.7700 },
