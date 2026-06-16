@@ -114,7 +114,7 @@ docker compose down
 ## 📸 Application Screenshots
 
 ### 1. The Development Workflow (Jira)
-![Jira Workflow](./data/jira_board (2).png)
+![Jira Workflow](./data/jira_board.png)
 
 ### 2. System Startup (Docker Compose)
 ![Docker Build](./data/docker_build1.png)
@@ -133,7 +133,7 @@ docker compose down
 
 ### 6. Restaurant Menu & Order History
 ![Menu](./data/menu_cart.png)
-![Cart](./data/menu_cart2.png)
+![Cart](./data/cart.png)
 
 ### 7. Restaurant Owner Dashboard (CRUD Operations enabled when logged in as resturant owner)
 ![Owner CRUD](./data/owner_crud.png)

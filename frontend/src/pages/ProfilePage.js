@@ -94,6 +94,32 @@ export default function ProfilePage() {
       return;
     }
 
+    const rawPhone = formData.phone.trim();
+    const cleanPhone = rawPhone.replace('-', '');
+
+    if (/[^\d-]/.test(rawPhone)) {
+        setError('Phone number can only contain digits and an optional dash (no letters or spaces).');
+        return;
+    }
+    if (!cleanPhone.startsWith('05')) {
+        setError('Phone number must start with "05".');
+        return;
+    }
+    if (cleanPhone.length < 10) {
+        setError('Phone number is too short (must be exactly 10 digits).');
+        return;
+    }
+    if (cleanPhone.length > 10) {
+        setError('Phone number is too long (must be exactly 10 digits).');
+        return;
+    }
+    
+    const phoneRegex = /^05\d-?\d{7}$/;
+    if (!phoneRegex.test(rawPhone)) {
+        setError('Invalid phone format. Must be 10 digits starting with 05 (e.g., 0521234567 or 054-1234567).');
+        return;
+    }
+
     // Password validation logic
     if (formData.password.trim() || formData.confirmPassword.trim()) {
       if (formData.password !== formData.confirmPassword) {

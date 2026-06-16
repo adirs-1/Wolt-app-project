@@ -125,6 +125,33 @@ const Register = () => {
             return;
         }
 
+        // Validation 4.5: Detailed Phone validation
+        const rawPhone = formData.phone.trim();
+        const cleanPhone = rawPhone.replace('-', ''); 
+
+        if (/[^\d-]/.test(rawPhone)) {
+            setError('Phone number can only contain digits and an optional dash (no letters or spaces).');
+            return;
+        }
+        if (!cleanPhone.startsWith('05')) {
+            setError('Phone number must start with "05".');
+            return;
+        }
+        if (cleanPhone.length < 10) {
+            setError('Phone number is too short (must be exactly 10 digits).');
+            return;
+        }
+        if (cleanPhone.length > 10) {
+            setError('Phone number is too long (must be exactly 10 digits).');
+            return;
+        }
+        
+        const phoneRegex = /^05\d-?\d{7}$/;
+        if (!phoneRegex.test(rawPhone)) {
+            setError('Invalid phone format. Please use 0501234567 or 050-1234567 format.');
+            return;
+        }
+
         // Validation 5: Check location coordinates (Latitude and Longitude)
         if (formData.lat === '' || formData.lng === '') {
             setError('Both Latitude and Longitude are required.');
@@ -224,8 +251,11 @@ const Register = () => {
                     <div className="mb-3">
                         <label className="form-label">Phone Number <span className="text-danger">*</span></label>
                         <input type="text" className="form-control" name="phone" value={formData.phone} onChange={handleChange} />
+                        <div className="form-text" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                            Format: 05X-XXXXXXX or 05XXXXXXXX
+                        </div>
                     </div>
-
+                    
                     <div className="mb-3">
                         <label className="form-label">Profile Image (JPG, Max 3MB) <span className="text-danger">*</span></label>
                         <input type="file" accept=".jpg, .jpeg" onChange={handleFileChange} ref={fileInputRef} style={{ display: 'none' }} />

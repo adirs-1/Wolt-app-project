@@ -27,6 +27,28 @@ const UserController = {
             return res.status(400).json({ error: "Password must be at least 8 characters long and contain a mix of letters and numbers." });
         }
 
+        // Validation 3.5: Detailed Phone format validation on the server
+        const rawPhone = userData.phone.trim();
+        const cleanPhone = rawPhone.replace('-', '');
+
+        if (/[^\d-]/.test(rawPhone)) {
+            return res.status(400).json({ error: "Phone number can only contain digits and an optional dash." });
+        }
+        if (!cleanPhone.startsWith('05')) {
+            return res.status(400).json({ error: "Phone number must start with '05'." });
+        }
+        if (cleanPhone.length < 10) {
+            return res.status(400).json({ error: "Phone number is too short (must be exactly 10 digits)." });
+        }
+        if (cleanPhone.length > 10) {
+            return res.status(400).json({ error: "Phone number is too long (must be exactly 10 digits)." });
+        }
+        
+        const phoneRegex = /^05\d-?\d{7}$/;
+        if (!phoneRegex.test(rawPhone)) {
+            return res.status(400).json({ error: "Invalid phone format. Must be 10 digits starting with 05 (e.g., 0521234567 or 054-1234567)." });
+        }
+
         // Validation 4: Strict Geolocation validation on the server (Security check)
         if (userData.lat === undefined || userData.lng === undefined) {
             return res.status(400).json({ error: "Latitude and Longitude are required." });
@@ -143,7 +165,29 @@ const UserController = {
 
         // Allow updating basic profile details
         if (updateData.name) safeUpdateData.name = updateData.name;
-        if (updateData.phone) safeUpdateData.phone = updateData.phone;
+        if (updateData.phone) {
+            const rawPhone = updateData.phone.trim();
+            const cleanPhone = rawPhone.replace('-', '');
+
+            if (/[^\d-]/.test(rawPhone)) {
+                return res.status(400).json({ error: "Phone number can only contain digits and an optional dash." });
+            }
+            if (!cleanPhone.startsWith('05')) {
+                return res.status(400).json({ error: "Phone number must start with '05'." });
+            }
+            if (cleanPhone.length < 10) {
+                return res.status(400).json({ error: "Phone number is too short (must be exactly 10 digits)." });
+            }
+            if (cleanPhone.length > 10) {
+                return res.status(400).json({ error: "Phone number is too long (must be exactly 10 digits)." });
+            }
+            
+            const phoneRegex = /^05\d-?\d{7}$/;
+            if (!phoneRegex.test(rawPhone)) {
+                return res.status(400).json({ error: "Invalid phone format. Must be 10 digits starting with 05 (e.g., 0521234567 or 054-1234567)." });
+            }
+            safeUpdateData.phone = updateData.phone;
+        }
         
         // Image might be an empty string if the user removes it, so we check for undefined
         if (updateData.image !== undefined) safeUpdateData.image = updateData.image;
