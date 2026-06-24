@@ -1,37 +1,45 @@
 const RestaurantModel = require('../models/RestaurantModel');
 const ProductModel = require('../models/ProductModel');
-const TcpClientService = require('../services/TcpClientService');
 
 const RestaurantController = {
     /**
-     * @description Retrieves all restaurants from the memory
+     * @description Retrieves all restaurants from the database
      * @route GET /api/restaurants
      */
-    getAllRestaurants: (req, res) => {
-        const restaurants = RestaurantModel.getAllRestaurants();
-        return res.status(200).json(restaurants);
+    getAllRestaurants: async (req, res) => {
+        try {
+            const restaurants = await RestaurantModel.find();
+            return res.status(200).json(restaurants);
+        } catch (error) {
+            return res.status(500).json({ error: "Database error" });
+        }
     },
 
     /**
      * @description Retrieves a specific restaurant by its ID
      * @route GET /api/restaurants/:id
      */
-    getRestaurantById: (req, res) => {
-        const restaurantId = req.params.id;
-        const restaurant = RestaurantModel.getRestaurantById(restaurantId);
-        // Edge case: restaurant doesnt exist (model returns 'undefined')
-        if (!restaurant) {
-            return res.status(404).json({ error: "Restaurant not found" });
-        }
+    getRestaurantById: async (req, res) => {
+        try {
+            const restaurantId = req.params.id;
+            const restaurant = await RestaurantModel.findById(restaurantId);
+            
+            // Edge case: restaurant doesnt exist
+            if (!restaurant) {
+                return res.status(404).json({ error: "Restaurant not found" });
+            }
 
-        return res.status(200).json(restaurant);
+            return res.status(200).json(restaurant);
+        } catch (error) {
+            return res.status(500).json({ error: "Database error" });
+        }
     },
 
     /**
      * @description Creates a new restaurant in the system
      * @route POST /api/restaurants
      */
-    createRestaurant: (req, res) => {
+    createRestaurant: async (req, res) => {
         const data = req.body;
 
         // Edge case: Client must provide a restaurant name
@@ -42,7 +50,6 @@ const RestaurantController = {
         const createData = { name: data.name };
         
         // Securely extract the user ID. 
-        // Depending on the AuthMiddleware, it might be in req.user.id OR req.userId.
         const userId = (req.user && req.user.id) ? req.user.id : req.userId;
         
         // Assign the correct user ID as the owner
@@ -55,59 +62,67 @@ const RestaurantController = {
         if (data.lng !== undefined) createData.lng = data.lng;
         if (data.promoted !== undefined) createData.promoted = Boolean(data.promoted);
         
-        const newRestaurant = RestaurantModel.createRestaurant(createData);
+        try {
+            const newRestaurant = await RestaurantModel.create(createData);
 
-        // Assignment requirement: Return 201 Created with a Location header and empty body
-        res.location(`/api/restaurants/${newRestaurant.id}`);
-        return res.status(201).json(newRestaurant);
+            // Assignment requirement: Return 201 Created with a Location header and empty body
+            res.location(`/api/restaurants/${newRestaurant.id}`);
+            return res.status(201).json(newRestaurant);
+        } catch (error) {
+            return res.status(500).json({ error: "Failed to create restaurant" });
+        }
     },
 
     /**
      * @description Updates existing fields of a restaurant
      * @route PATCH /api/restaurants/:id
      */
-    updateRestaurant: (req, res) => {
+    updateRestaurant: async (req, res) => {
         const restaurantId = req.params.id;
         const updateData = req.body;
 
-        // Fetch the existing restaurant to verify ownership BEFORE updating
-        const existingRestaurant = RestaurantModel.getRestaurantById(restaurantId);
-        
-        if (!existingRestaurant) {
-            return res.status(404).json({ error: "Restaurant not found" });
+        try {
+            // Fetch the existing restaurant to verify ownership BEFORE updating
+            const existingRestaurant = await RestaurantModel.findById(restaurantId);
+            
+            if (!existingRestaurant) {
+                return res.status(404).json({ error: "Restaurant not found" });
+            }
+
+            // Securely extract the user ID for comparison
+            const userId = (req.user && req.user.id) ? req.user.id : req.userId;
+
+            // Prevent owners from editing restaurants that belong to other owners.
+            if (existingRestaurant.ownerId.toString() !== userId) {
+                return res.status(403).json({ error: "Forbidden: You are not the owner of this restaurant." });
+            }
+
+            // Edge case: Client MUST NOT update id, if he tries it is an error
+            if (updateData.id) {
+                return res.status(400).json({ error: "Cannot update restaurant ID" });
+            }
+
+            // Allow-listing (Security Filter)
+            const safeUpdateData = {};
+
+            if (updateData.name !== undefined) { safeUpdateData.name = updateData.name;}
+            if (updateData.description !== undefined) { safeUpdateData.description = updateData.description;}
+            if (updateData.category !== undefined) safeUpdateData.category = updateData.category;
+            if (updateData.image !== undefined) safeUpdateData.image = updateData.image;
+            if (updateData.lat !== undefined) safeUpdateData.lat = updateData.lat;
+            if (updateData.lng !== undefined) safeUpdateData.lng = updateData.lng;
+            if (updateData.promoted !== undefined) safeUpdateData.promoted = Boolean(updateData.promoted);
+            
+            if (Object.keys(safeUpdateData).length === 0) {
+                return res.status(400).json({ error: "No valid fields provided for update" });
+            }
+
+            const updatedRestaurant = await RestaurantModel.findByIdAndUpdate(restaurantId, safeUpdateData, { new: true });
+
+            return res.status(200).json(updatedRestaurant);
+        } catch (error) {
+            return res.status(500).json({ error: "Failed to update restaurant" });
         }
-
-        // Securely extract the user ID for comparison
-        const userId = (req.user && req.user.id) ? req.user.id : req.userId;
-
-        // Prevent owners from editing restaurants that belong to other owners.
-        if (existingRestaurant.ownerId !== userId) {
-            return res.status(403).json({ error: "Forbidden: You are not the owner of this restaurant." });
-        }
-
-        // Edge case: Client MUST NOT update id, if he tries it is an error
-        if (updateData.id) {
-            return res.status(400).json({ error: "Cannot update restaurant ID" });
-        }
-
-        // Allow-listing (Security Filter)
-        const safeUpdateData = {};
-
-        if (updateData.name !== undefined) { safeUpdateData.name = updateData.name;}
-        if (updateData.description !== undefined) { safeUpdateData.description = updateData.description;}
-        if (updateData.category !== undefined) safeUpdateData.category = updateData.category;
-        if (updateData.image !== undefined) safeUpdateData.image = updateData.image;
-        if (updateData.lat !== undefined) safeUpdateData.lat = updateData.lat;
-        if (updateData.lng !== undefined) safeUpdateData.lng = updateData.lng;
-        if (updateData.promoted !== undefined) safeUpdateData.promoted = Boolean(updateData.promoted);
-        
-        if (Object.keys(safeUpdateData).length === 0) {
-            return res.status(400).json({ error: "No valid fields provided for update" });
-        }
-
-        const updatedRestaurant = RestaurantModel.updateRestaurant(restaurantId, safeUpdateData);
-
-        return res.status(200).json(updatedRestaurant);
     },
 
     /**
@@ -117,48 +132,30 @@ const RestaurantController = {
     deleteRestaurant: async (req, res) => {
         const restaurantId = req.params.id;
         
-        const restaurant = RestaurantModel.getRestaurantById(restaurantId);
-        if (!restaurant) {
-            return res.status(404).json({ error: "Restaurant not found" });
-        }
-        
-        // Securely extract the user ID for comparison
-        const userId = (req.user && req.user.id) ? req.user.id : req.userId;
-
-        // Prevent owners from deleting restaurants that belong to other owners.
-        if (restaurant.ownerId !== userId) {
-            return res.status(403).json({ error: "Forbidden: You are not the owner of this restaurant." });
-        }
-
-        const restaurantProducts = ProductModel.getProductsByRestaurantId(restaurantId);
-
-        for (const product of restaurantProducts) {
-            const productId = product.id;
-            
-            const viewingUsers = ProductModel.getUsersWhoViewedProduct(productId);
-
-            if (viewingUsers.length > 0) {
-                const mappedProductId = TcpClientService.getMappedProductId(productId);
-
-                for (const userId of viewingUsers) {
-                    const mappedUserId = TcpClientService.getMappedUserId(userId);
-                    const commandString = `DELETE ${mappedUserId} ${mappedProductId}`;
-
-                    try {
-                        await TcpClientService.sendCommand(commandString);
-                    } catch (error) {
-                        console.error(`Failed to delete product view history for user ${userId} in C++ server:`, error);
-                    }
-                }
+        try {
+            const restaurant = await RestaurantModel.findById(restaurantId);
+            if (!restaurant) {
+                return res.status(404).json({ error: "Restaurant not found" });
             }
             
-            ProductModel.removeProductViewTracking(productId);
+            // Securely extract the user ID for comparison
+            const userId = (req.user && req.user.id) ? req.user.id : req.userId;
+
+            // Prevent owners from deleting restaurants that belong to other owners.
+            if (restaurant.ownerId.toString() !== userId) {
+                return res.status(403).json({ error: "Forbidden: You are not the owner of this restaurant." });
+            }
+
+            // Delete all products from the database where restaurantId matches
+            await ProductModel.deleteMany({ restaurantId: restaurantId });
+            
+            // Delete the restaurant itself
+            await RestaurantModel.findByIdAndDelete(restaurantId);
+
+            return res.status(204).send();
+        } catch (error) {
+            return res.status(500).json({ error: "Failed to delete restaurant" });
         }
-
-        ProductModel.deleteProductsByRestaurantId(restaurantId);
-        RestaurantModel.deleteRestaurant(restaurantId);
-
-        return res.status(204).send();
     }
 };
 

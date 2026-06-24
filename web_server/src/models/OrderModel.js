@@ -1,82 +1,38 @@
-const crypto = require('crypto');
+const mongoose = require('mongoose');
 
-// Our In-Memory database array for orders
-const orders = [];
+// Define the structure for a single item inside an order
+const orderItemSchema = new mongoose.Schema({
+    productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+    name: { type: String, required: true },
+    quantity: { type: Number, required: true, min: 1 },
+    price: { type: Number, required: true }
+}, { _id: false }); // We don't need a separate ID for each item inside the array
 
-const OrderModel = {
-    /**
-     * @description Creates a new order in the system and links it to a user
-     * @param {string} userId - The unique ID of the user placing the order
-     * @param {Object} orderData - Order details including restaurantId, items, total, deliveryLat, and deliveryLng
-     * @returns {Object} The newly created order object
-     */
-    createOrder: (userId, orderData) => {
-        const newOrder = {
-            ...orderData,
-            userId: userId,
-            id: crypto.randomUUID()
-        };
-        
-        orders.push(newOrder);
-        return newOrder;
-    },
+// Define how an order looks in our database
+const orderSchema = new mongoose.Schema({
+    // The user who made the order
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
 
-    /**
-     * @description Retrieves all orders belonging to a specific user
-     * @param {string} userId - The unique ID of the user
-     * @returns {Array} An array containing only the order objects of this user
-     */
-    getOrdersByUserId: (userId) => {
-        return orders.filter(order => order.userId === userId);
-    },
+    // The restaurant they ordered from
+    restaurantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Restaurant', required: true },
 
-    /**
-     * @description Finds a specific order by its own ID
-     * @param {string} orderId - The unique UUID of the order
-     * @returns {Object|undefined} The order object if found, or undefined
-     */
-    getOrderById: (orderId) => {
-        return orders.find(order => order.id === orderId);
-    },
+    // List of items they ordered
+    items: [orderItemSchema],
+    // Total price of the order
+    total: { type: Number, required: true },
+    
+    // Where to deliver
+    deliveryLat: { type: Number, required: true },
+    deliveryLng: { type: Number, required: true }
+});
 
-    /**
-     * @description Updates an existing order's details
-     * @param {string} orderId - The unique UUID of the order
-     * @param {Object} updateData - The fields to update (e.g., status of the order)
-     * @returns {Object|undefined} The updated order object, or undefined if not found
-     */
-    updateOrder: (orderId, updateData) => {
-        const index = orders.findIndex(order => order.id === orderId);
-        // Edge case: order doesn't exist
-        if (index === -1) {
-            return undefined;
-        }
-
-        const updatedOrder = Object.assign({}, orders[index], updateData);
-        
-        // Security fallback: Prevent overriding core structural IDs
-        updatedOrder.id = orders[index].id;
-        updatedOrder.userId = orders[index].userId;
-
-        orders[index] = updatedOrder;
-        return updatedOrder;
-    },
-
-    /**
-     * @description Deletes an order from the memory
-     * @param {string} orderId - The unique UUID of the order
-     * @returns {boolean} True if deleted successfully, False if not found
-     */
-    deleteOrder: (orderId) => {
-        const index = orders.findIndex(order => order.id === orderId);
-        // Edge case: order doesn't exist
-        if (index === -1) {
-            return false;
-        }
-
-        orders.splice(index, 1);
-        return true;
+// Change _id to id so our frontend code doesn't break
+orderSchema.set('toJSON', {
+    virtuals: true,
+    versionKey: false,
+    transform: function (doc, ret) {
+        delete ret._id;
     }
-};
+});
 
-module.exports = OrderModel;
+module.exports = mongoose.model('Order', orderSchema);
