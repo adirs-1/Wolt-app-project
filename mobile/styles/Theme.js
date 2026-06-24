@@ -1,12 +1,25 @@
+// We define two separate color palettes for Light and Dark modes
 export const COLORS = {
-  primary: '#1a1a1a',
-  secondary: '#666666',
-  border: '#d0d0d0',
-  background: '#f5f5f5',
-  cardBg: '#ffffff',
-  accent: '#009DE0', // Wolt Blue
-  accent2: '#007bb5',
-  error: '#ff5252'
+  light: {
+    primary: '#1a1a1a',      // Black text
+    secondary: '#666666',    // Gray text
+    border: '#d0d0d0',       // Light gray borders
+    background: '#f5f5f5',   // Off-white background
+    cardBg: '#ffffff',       // Pure white cards/inputs
+    accent: '#009DE0',       // Wolt Blue
+    accent2: '#007bb5',      // Darker Wolt Blue
+    error: '#ff5252'         // Red for errors
+  },
+  dark: {
+    primary: '#ffffff',      // White text
+    secondary: '#a0a0a0',    // Light gray text
+    border: '#333333',       // Dark borders
+    background: '#0f1f35',   // Almost black background (standard for dark mode)
+    cardBg: '#142742',       // Dark blue cards/inputs
+    accent: '#009DE0',       // Wolt Blue (kept the same for brand identity)
+    accent2: '#66c2ff',      // Lighter blue for better contrast in dark mode
+    error: '#ff6b6b'         // Slightly softer red for dark mode
+  }
 };
 
 export const SPACING = {
