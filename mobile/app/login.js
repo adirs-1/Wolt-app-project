@@ -5,6 +5,8 @@ import { useRouter } from 'expo-router';
 import CustomInput from '../components/CustomInput';
 import { getStyles } from '../styles/login.styles';
 import { useTheme } from '../context/ThemeContext';
+// NEW: Import our authentication context hook
+import { useAuth } from '../context/AuthContext';
 // Importing the animation component
 import AnimatedEmojiGrid from '../components/AnimatedEmojiGrid';
 
@@ -17,6 +19,9 @@ export default function LoginScreen() {
     // Extracting theme state, toggle function, and active colors from context
     const { theme, toggleTheme, colors } = useTheme();
     const styles = getStyles(colors);
+
+    // NEW: Extracting the login function from our global AuthContext
+    const { login } = useAuth();
 
     const [credentials, setCredentials] = useState({
         email: '',
@@ -33,7 +38,7 @@ export default function LoginScreen() {
         if (error) setError('');
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         setError('');
 
         if (!credentials.email || !credentials.password) {
@@ -41,8 +46,17 @@ export default function LoginScreen() {
             return;
         }
 
-        Alert.alert('Success', 'Validations passed! Ready to login.');
         console.log('Credentials ready to send:', credentials);
+
+        // Mocking a successful login from the server. 
+        // We use our global login function with a fake JWT token.
+        // When Adir finishes the backend, we will replace this with an actual API call.
+        await login('mock-jwt-token-12345');
+        
+        Alert.alert('Success', 'Logged in successfully! (Mock)');
+        
+        // Redirecting to the main app layout. We use replace so the user can't hit "back" to login.
+        router.replace('/(tabs)');
     };
 
     return (
@@ -64,7 +78,10 @@ export default function LoginScreen() {
                 <View style={[styles.container, { backgroundColor: colors.background, flex: 1, borderRadius: 20 }]}>
                     
                     <View style={styles.headerContainer}>
-                        <Text style={styles.woltLogoTitle}>Wolt</Text>
+                        {/* Wrapped Wolt logo in TouchableOpacity for Guest Access */}
+                        <TouchableOpacity onPress={() => router.replace('/(tabs)')}>
+                            <Text style={styles.woltLogoTitle}>Wolt</Text>
+                        </TouchableOpacity>
                         <Text style={styles.loginSubtitle}>Login</Text>
                     </View>
                     

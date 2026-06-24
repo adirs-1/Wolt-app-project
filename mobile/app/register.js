@@ -7,6 +7,8 @@ import ProfileImagePicker from '../components/ProfileImagePicker';
 // Importing getStyles instead of styles
 import { getStyles } from '../styles/register.styles';
 import { useTheme } from '../context/ThemeContext';
+// Import our authentication context hook
+import { useAuth } from '../context/AuthContext';
 import AnimatedEmojiGrid from '../components/AnimatedEmojiGrid';
 
 const { height } = Dimensions.get('window');
@@ -15,6 +17,9 @@ export default function RegisterScreen() {
     const router = useRouter();
     const { theme, toggleTheme, colors } = useTheme();
     const styles = getStyles(colors);
+    
+    // Extracting the login function from AuthContext for auto-login after register
+    const { login } = useAuth();
 
     // Added default Tel Aviv coordinates to formData
     const [formData, setFormData] = useState({
@@ -43,7 +48,7 @@ export default function RegisterScreen() {
     /**
      * @description Validates all input fields before submitting to the server
      */
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         setError('');
 
         // 1. Check if any text field is empty
@@ -95,6 +100,9 @@ export default function RegisterScreen() {
         // If we reached here, validations passed!
         console.log('Valid data to send to server:', formData);
         
+        // NEW: Auto-login after successful registration (mocking server response)
+        await login('mock-jwt-token-12345');
+
         // Redirecting to the main app layout. We use replace so the user can't hit "back".
         router.replace('/(tabs)');
     };
@@ -110,9 +118,12 @@ export default function RegisterScreen() {
 
                 <View style={[styles.container, { backgroundColor: colors.background, flex: 1, borderRadius: 20 }]}>
                     
-                    {/* NEW: Updated Two-Part Header */}
+                    {/* Updated Two-Part Header */}
                     <View style={styles.headerContainer}>
-                        <Text style={styles.woltLogoTitle}>Wolt</Text>
+                        {/* Wrapped Wolt logo in TouchableOpacity for Guest Access */}
+                        <TouchableOpacity onPress={() => router.replace('/(tabs)')}>
+                            <Text style={styles.woltLogoTitle}>Wolt</Text>
+                        </TouchableOpacity>
                         <Text style={styles.signupSubtitle}>Sign up</Text>
                     </View>
 
@@ -164,7 +175,7 @@ export default function RegisterScreen() {
                         keyboardType="phone-pad" 
                     />
 
-                    {/* NEW: Location row wrapped in a standalone Card Box */}
+                    {/* Location row wrapped in a standalone Card Box */}
                     <View style={styles.sectionBox}>
                         <Text style={styles.sectionTitle}>
                             Default Delivery Location <Text style={styles.asterisk}>*</Text>
@@ -199,7 +210,7 @@ export default function RegisterScreen() {
                     </View>
 
 
-                    {/* NEW: Image Picker wrapped in a standalone Card Box */}
+                    {/* Image Picker wrapped in a standalone Card Box */}
                     <View style={styles.sectionBox}>
                         <Text style={styles.sectionTitle}>
                             Profile Picture <Text style={styles.asterisk}>*</Text>
@@ -230,7 +241,7 @@ export default function RegisterScreen() {
                         </TouchableOpacity>
                     </View>
 
-                    {/* NEW: Applying the red asterisk properly to the standalone label */}
+                    {/* Applying the red asterisk properly to the standalone label */}
                     <Text style={{ marginTop: 10, color: colors.primary, fontWeight: '600' }}>
                         Account Type <Text style={styles.asterisk}>*</Text>
                     </Text>
