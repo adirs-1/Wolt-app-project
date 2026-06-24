@@ -1,49 +1,116 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+// Added ScrollView and Dimensions to support the animated background layout
+import { View, Text, TouchableOpacity, Alert, ScrollView, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import { COLORS, SPACING, FONTS } from '../styles/Theme';
+import CustomInput from '../components/CustomInput';
+import { getStyles } from '../styles/login.styles';
+import { useTheme } from '../context/ThemeContext';
+// Importing the animation component
+import AnimatedEmojiGrid from '../components/AnimatedEmojiGrid';
+
+// Fetch screen dimensions to calculate the transparent spacer height
+const { height } = Dimensions.get('window');
 
 export default function LoginScreen() {
     const router = useRouter();
 
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Login to Wolt</Text>
-            
-            <Text style={{ textAlign: 'center', marginBottom: SPACING.xl, color: COLORS.secondary }}>
-                (Login form will be built here next)
-            </Text>
+    // Extracting theme state, toggle function, and active colors from context
+    const { theme, toggleTheme, colors } = useTheme();
+    const styles = getStyles(colors);
 
-            <TouchableOpacity onPress={() => router.push('/register')} style={styles.linkButton}>
-                <Text style={styles.linkText}>Don't have an account? Sign up</Text>
+    const [credentials, setCredentials] = useState({
+        email: '',
+        password: ''
+    });
+
+    const [error, setError] = useState('');
+
+    const handleChange = (name, value) => {
+        setCredentials({
+            ...credentials,
+            [name]: value
+        });
+        if (error) setError('');
+    };
+
+    const handleSubmit = () => {
+        setError('');
+
+        if (!credentials.email || !credentials.password) {
+            setError('Please enter both email and password.');
+            return;
+        }
+
+        Alert.alert('Success', 'Validations passed! Ready to login.');
+        console.log('Credentials ready to send:', credentials);
+    };
+
+    return (
+        // Root container wrapped with dynamic background color
+        <View style={{ flex: 1, backgroundColor: colors.background }}>
+            
+            {/* The animated background placed at the absolute back */}
+            <AnimatedEmojiGrid />
+
+            {/* ScrollView allows the login form to slide over the animation */}
+            <ScrollView 
+                contentContainerStyle={{ flexGrow: 1 }}
+                showsVerticalScrollIndicator={false}
+            >
+                {/* Transparent spacer pushing the form down to reveal the animation */}
+                <View style={{ height: height * 0.30 }} />
+
+                {/* Main form container, styled to curve at the top */}
+                <View style={[styles.container, { backgroundColor: colors.background, flex: 1, borderRadius: 20 }]}>
+                    
+                    <View style={styles.headerContainer}>
+                        <Text style={styles.woltLogoTitle}>Wolt</Text>
+                        <Text style={styles.loginSubtitle}>Login</Text>
+                    </View>
+                    
+                    {error ? (
+                        <View style={styles.errorBox}>
+                            <Text style={styles.errorText}>{error}</Text>
+                        </View>
+                    ) : null}
+
+                    <CustomInput
+                        label="Email"
+                        value={credentials.email}
+                        onChangeText={(text) => handleChange('email', text)}
+                        placeholder="Enter your email"
+                        keyboardType="email-address"
+                    />
+
+                    <CustomInput
+                        label="Password"
+                        value={credentials.password}
+                        onChangeText={(text) => handleChange('password', text)}
+                        placeholder="Enter your password"
+                        secureTextEntry={true} 
+                    />
+
+                    <TouchableOpacity style={styles.button} onPress={handleSubmit}>
+                        <Text style={styles.buttonText}>Login</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity onPress={() => router.push('/register')} style={styles.linkButton}>
+                        <Text style={styles.linkText}>Don't have an account? Sign up here</Text>
+                    </TouchableOpacity>
+                </View>
+            </ScrollView>
+
+            {/* Floating Theme Toggle Button */}
+            <TouchableOpacity 
+                style={styles.themeToggleButton}
+                // Toggle logic: If light switch to dark, else switch to light
+                onPress={() => toggleTheme(theme === 'light' ? 'dark' : 'light')}
+            >
+                {/* Dynamically render Sun or Moon based on active theme */}
+                <Text style={styles.themeToggleText}>
+                    {theme === 'light' ? '☀️' : '🌙'}
+                </Text>
             </TouchableOpacity>
         </View>
     );
 }
-
-// Keeping styles in the same file temporarily just for the placeholder. 
-// We will move this to /styles/login.styles.js when we actually build the Login feature.
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: 'center',
-        padding: SPACING.xl,
-        backgroundColor: COLORS.background,
-    },
-    title: {
-        fontSize: FONTS.xxlarge,
-        fontWeight: FONTS.bold,
-        color: COLORS.primary,
-        marginBottom: SPACING.lg,
-        textAlign: 'center',
-    },
-    linkButton: {
-        marginTop: SPACING.lg,
-        alignItems: 'center',
-    },
-    linkText: {
-        color: COLORS.accent,
-        fontSize: FONTS.standard,
-        fontWeight: FONTS.lightBold,
-    }
-});

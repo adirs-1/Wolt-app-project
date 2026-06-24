@@ -253,7 +253,7 @@ export default function RegisterScreen() {
 
                     {/* Connected button to handleSubmit function */}
                     <TouchableOpacity style={styles.button} onPress={handleSubmit}>
-                        <Text style={styles.buttonText}>Continue</Text>
+                        <Text style={styles.buttonText}>Sign up</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity onPress={() => router.push('/login')} style={styles.linkButton}>
