@@ -1,5 +1,5 @@
 # Use official Node.js image
-FROM node:18-alpine
+FROM node:20-alpine
 
 # Set working directory inside the container
 WORKDIR /app
@@ -12,7 +12,7 @@ RUN npm install
 COPY src ./src
 
 # Expose the port the web app runs on
-EXPOSE 3000
+EXPOSE 8000
 
 # Start the Node.js server
 CMD ["npm", "start"]
