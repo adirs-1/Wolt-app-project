@@ -1,0 +1,142 @@
+import { StyleSheet } from 'react-native';
+import { COLORS, FONTS, SPACING } from './Theme';
+
+export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  banner: {
+    width: '100%',
+    height: 220,
+    backgroundColor: COLORS.border,
+  },
+  bannerPlaceholder: {
+    width: '100%',
+    height: 220,
+    backgroundColor: COLORS.inputBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bannerPlaceholderEmoji: {
+    fontSize: 64,
+  },
+  headerBox: {
+    backgroundColor: COLORS.cardBg,
+    padding: SPACING.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  restaurantName: {
+    fontSize: FONTS.xxlarge,
+    fontWeight: FONTS.bold,
+    color: COLORS.primary,
+    marginBottom: SPACING.xs,
+  },
+  restaurantDesc: {
+    fontSize: FONTS.standard,
+    color: COLORS.secondary,
+    lineHeight: FONTS.lineHeight,
+  },
+  locationText: {
+    fontSize: FONTS.small,
+    color: COLORS.secondary,
+    marginTop: SPACING.sm,
+  },
+  menuHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: SPACING.lg,
+    paddingBottom: SPACING.sm,
+  },
+  menuTitle: {
+    fontSize: FONTS.large,
+    fontWeight: FONTS.bold,
+    color: COLORS.primary,
+  },
+  addItemBtn: {
+    backgroundColor: COLORS.accent,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: 8,
+  },
+  addItemBtnText: {
+    color: COLORS.cardBg,
+    fontSize: FONTS.small,
+    fontWeight: FONTS.lightBold,
+  },
+  emptyMenu: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyMenuText: {
+    fontSize: FONTS.standard,
+    color: COLORS.secondary,
+    textAlign: 'center',
+  },
+  cartFab: {
+    position: 'absolute',
+    bottom: 24,
+    right: 20,
+    backgroundColor: COLORS.accent,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 28,
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 6,
+    gap: SPACING.sm,
+  },
+  cartFabText: {
+    color: COLORS.cardBg,
+    fontSize: FONTS.standard,
+    fontWeight: FONTS.semiBold,
+  },
+  cartBadge: {
+    backgroundColor: COLORS.cardBg,
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  cartBadgeText: {
+    color: COLORS.accent,
+    fontSize: FONTS.small,
+    fontWeight: FONTS.bold,
+  },
+  backBtn: {
+    position: 'absolute',
+    top: 50,
+    left: 16,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    borderRadius: 20,
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
+  },
+  backBtnText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: FONTS.bold,
+  },
+  spinner: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  errorText: {
+    color: COLORS.error,
+    textAlign: 'center',
+    padding: SPACING.lg,
+    fontSize: FONTS.standard,
+  },
+});

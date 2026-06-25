@@ -1,21 +1,40 @@
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { AuthProvider, useAuth } from '../context/AuthContext';
+import { CartProvider } from '../components/CartContext';
 
-/**
- * @description The root layout of the application managing the main navigation stack.
- */
+function InitialLayout() {
+    const { isLoggedIn, isLoading } = useAuth();
+    const segments = useSegments();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (isLoading) return;
+        const inAuthGroup = segments[0] === 'login' || segments[0] === 'register';
+        if (isLoggedIn && inAuthGroup) {
+            router.replace('/(tabs)');
+        }
+    }, [isLoggedIn, isLoading, segments]);
+
+    return (
+        <Stack>
+            <Stack.Screen name="login" options={{ headerShown: false }} />
+            <Stack.Screen name="register" options={{ headerShown: false }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="restaurant/[id]" options={{ headerShown: false }} />
+            <Stack.Screen name="my-restaurants" options={{ headerShown: false }} />
+        </Stack>
+    );
+}
+
 export default function RootLayout() {
   return (
-    <>
-      <StatusBar style="auto" />
-      {/* The Stack component manages screen transitions. 
-        We hide the default header because we will build our own custom headers later.
-      */}
-      <Stack>
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-        <Stack.Screen name="register" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-    </>
+    <AuthProvider>
+      <CartProvider>
+        <StatusBar style="auto" />
+        <InitialLayout />
+      </CartProvider>
+    </AuthProvider>
   );
 }

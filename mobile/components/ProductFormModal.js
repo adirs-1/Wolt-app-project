@@ -1,0 +1,117 @@
+import { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  Modal,
+  TextInput,
+  TouchableOpacity,
+} from 'react-native';
+import { styles } from '../styles/ProductFormModal.styles';
+
+export default function ProductFormModal({ product, onSave, onClose }) {
+  const isEditing = !!product;
+
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [price, setPrice] = useState('');
+  const [image, setImage] = useState('');
+  const [error, setError] = useState('');
+
+  // fill the form when editing an existing product
+  useEffect(() => {
+    if (product) {
+      setName(product.name || '');
+      setDescription(product.description || '');
+      setPrice(product.price !== undefined ? String(product.price) : '');
+      setImage(product.image || '');
+    } else {
+      setName('');
+      setDescription('');
+      setPrice('');
+      setImage('');
+    }
+    setError('');
+  }, [product]);
+
+  function handleSave() {
+    setError('');
+    if (!name.trim()) {
+      setError('Product name is required.');
+      return;
+    }
+    if (!price.trim() || isNaN(Number(price)) || Number(price) < 0) {
+      setError('Please enter a valid price.');
+      return;
+    }
+    onSave({
+      name: name.trim(),
+      description: description.trim(),
+      price: Number(price),
+      image: image.trim(),
+    });
+  }
+
+  return (
+    <Modal visible animationType="fade" transparent onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View style={styles.modal}>
+          <Text style={styles.title}>
+            {isEditing ? 'Edit Menu Item' : 'Add Menu Item'}
+          </Text>
+
+          <Text style={styles.label}>Name *</Text>
+          <TextInput
+            style={styles.input}
+            value={name}
+            onChangeText={setName}
+            placeholder="Item name"
+            placeholderTextColor="#64748b"
+          />
+
+          <Text style={styles.label}>Description</Text>
+          <TextInput
+            style={styles.textArea}
+            value={description}
+            onChangeText={setDescription}
+            placeholder="Short description"
+            multiline
+            placeholderTextColor="#64748b"
+          />
+
+          <Text style={styles.label}>Price (₪) *</Text>
+          <TextInput
+            style={styles.input}
+            value={price}
+            onChangeText={setPrice}
+            placeholder="0.00"
+            keyboardType="numeric"
+            placeholderTextColor="#64748b"
+          />
+
+          <Text style={styles.label}>Image URL</Text>
+          <TextInput
+            style={styles.input}
+            value={image}
+            onChangeText={setImage}
+            placeholder="https://example.com/image.jpg"
+            placeholderTextColor="#64748b"
+            autoCapitalize="none"
+          />
+
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+          <View style={styles.btnRow}>
+            <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
+              <Text style={styles.cancelBtnText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
+              <Text style={styles.saveBtnText}>
+                {isEditing ? 'Save changes' : 'Add item'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
