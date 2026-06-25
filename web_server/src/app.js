@@ -3,7 +3,7 @@ const cors = require('cors');
 const path    = require('path');
 const mongoose = require('mongoose');
 const app     = express();
-const port    = 5000;
+const port    = 3001;
 const seedDatabase = require('./utils/seeder'); // Import the database seeder utility
 // Serve the compiled React app from frontend/build.
 // Must come BEFORE express.json() and all API routes so the root path
