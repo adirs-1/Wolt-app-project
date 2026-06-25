@@ -26,6 +26,11 @@ export const getStyles = (colors) => StyleSheet.create({
     marginBottom: 4,
     fontWeight: FONTS.lightBold,
   },
+  // NEW: Red asterisk style for mandatory fields
+  asterisk: {
+    color: colors.error,
+    fontSize: FONTS.small,
+  },
   input: {
     height: FONTS.inputHeight,
     backgroundColor: colors.inputBg,
@@ -72,7 +77,7 @@ export const getStyles = (colors) => StyleSheet.create({
   cancelBtnText: {
     color: colors.secondary,
     fontSize: FONTS.standard,
-    fontWeight: FONTS.lightBold,
+    fontWeight: FONTS.semiBold,
   },
   saveBtn: {
     flex: 1,
@@ -82,7 +87,7 @@ export const getStyles = (colors) => StyleSheet.create({
     alignItems: 'center',
   },
   saveBtnText: {
-    color: '#ffffff',
+    color: '#fff',
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },

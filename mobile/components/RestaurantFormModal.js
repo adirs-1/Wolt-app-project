@@ -50,56 +50,42 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
 
   function handleSave() {
     setError('');
-    if (!name.trim()) {
-      setError('Restaurant name is required.');
+    if (!name.trim() || !category || !lat.trim() || !lng.trim()) {
+      setError('Please fill all required fields.');
+      return;
+    }
+    const numLat = Number(lat);
+    const numLng = Number(lng);
+    if (isNaN(numLat) || isNaN(numLng)) {
+      setError('Latitude and Longitude must be valid numbers.');
       return;
     }
 
-    const data = {
+    onSave({
       name: name.trim(),
       description: description.trim(),
       category,
       image: image.trim(),
+      lat: numLat,
+      lng: numLng,
       promoted,
-    };
-
-    if (lat.trim() || lng.trim()) {
-      if (!lat.trim() || !lng.trim()) {
-        setError('Both latitude and longitude are required together.');
-        return;
-      }
-      const numLat = Number(lat);
-      const numLng = Number(lng);
-      if (isNaN(numLat) || numLat < -90 || numLat > 90) {
-        setError('Latitude must be between -90 and 90.');
-        return;
-      }
-      if (isNaN(numLng) || numLng < -180 || numLng > 180) {
-        setError('Longitude must be between -180 and 180.');
-        return;
-      }
-      data.lat = numLat;
-      data.lng = numLng;
-    }
-
-    onSave(data);
+    });
   }
 
   return (
-    <Modal visible animationType="fade" transparent onRequestClose={onClose}>
+    <Modal transparent animationType="fade" visible={true} onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={styles.modal}>
-          <Text style={styles.title}>
-            {isEditing ? 'Edit Restaurant' : 'Add Restaurant'}
-          </Text>
-
+          <Text style={styles.title}>{isEditing ? 'Edit Restaurant' : 'New Restaurant'}</Text>
           <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.label}>Name *</Text>
+            
+            {/* ADDED: Red asterisk to Name */}
+            <Text style={styles.label}>Restaurant Name <Text style={styles.asterisk}>*</Text></Text>
             <TextInput
               style={styles.input}
               value={name}
               onChangeText={setName}
-              placeholder="Restaurant name"
+              placeholder="e.g., Joe's Pizza"
               placeholderTextColor={colors.secondary}
             />
 
@@ -113,33 +99,24 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
               placeholderTextColor={colors.secondary}
             />
 
-            <Text style={styles.label}>Category</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={{ marginBottom: 16 }}
-            >
-              {CATEGORIES.map((cat) => (
+            {/* ADDED: Red asterisk to Category */}
+            <Text style={styles.label}>Category <Text style={styles.asterisk}>*</Text></Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
+              {CATEGORIES.map((c) => (
                 <TouchableOpacity
-                  key={cat}
-                  onPress={() => setCategory(cat)}
+                  key={c}
                   style={{
-                    paddingHorizontal: 14,
+                    paddingHorizontal: 16,
                     paddingVertical: 8,
-                    borderRadius: 16,
+                    borderRadius: 20,
                     marginRight: 8,
-                    backgroundColor: category === cat ? colors.accent : colors.inputBg,
+                    backgroundColor: category === c ? colors.accent : colors.inputBg,
+                    borderWidth: 1,
+                    borderColor: category === c ? colors.accent : colors.border,
                   }}
+                  onPress={() => setCategory(c)}
                 >
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      color: category === cat ? '#ffffff' : colors.secondary,
-                      fontWeight: category === cat ? '600' : '400',
-                    }}
-                  >
-                    {cat}
-                  </Text>
+                  <Text style={{ color: category === c ? '#fff' : colors.primary, fontSize: 12, fontWeight: '600' }}>{c}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -156,7 +133,8 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
 
             <View style={styles.row}>
               <View style={styles.half}>
-                <Text style={styles.label}>Latitude</Text>
+                {/* ADDED: Red asterisk to Latitude */}
+                <Text style={styles.label}>Latitude <Text style={styles.asterisk}>*</Text></Text>
                 <TextInput
                   style={styles.input}
                   value={lat}
@@ -167,7 +145,8 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
                 />
               </View>
               <View style={styles.half}>
-                <Text style={styles.label}>Longitude</Text>
+                {/* ADDED: Red asterisk to Longitude */}
+                <Text style={styles.label}>Longitude <Text style={styles.asterisk}>*</Text></Text>
                 <TextInput
                   style={styles.input}
                   value={lng}
@@ -188,6 +167,8 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
               </View>
               <Text style={styles.checkboxText}>Mark as promoted</Text>
             </TouchableOpacity>
+            {/* ADDED: 300 ILS note for restaurant owners */}
+            <Text style={styles.promotedNote}>* Promoting your restaurant costs 300₪ / month.</Text>
 
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
 

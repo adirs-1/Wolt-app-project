@@ -27,6 +27,11 @@ export const getStyles = (colors) => StyleSheet.create({
     marginBottom: 4,
     fontWeight: FONTS.lightBold,
   },
+  // NEW: Red asterisk style for mandatory fields
+  asterisk: {
+    color: colors.error,
+    fontSize: FONTS.small,
+  },
   input: {
     height: FONTS.inputHeight,
     backgroundColor: colors.inputBg,
@@ -61,7 +66,7 @@ export const getStyles = (colors) => StyleSheet.create({
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: SPACING.lg,
+    marginBottom: SPACING.xs, // Reduced margin to make room for the note below
     gap: SPACING.md,
   },
   checkbox: {
@@ -80,6 +85,14 @@ export const getStyles = (colors) => StyleSheet.create({
   checkboxText: {
     fontSize: FONTS.small,
     color: colors.primary,
+  },
+  // Styling for the 300 ILS note
+  promotedNote: {
+    fontSize: 11,
+    color: colors.secondary,
+    marginLeft: 34, // Aligns with the text of the checkbox
+    marginBottom: SPACING.lg,
+    fontStyle: 'italic',
   },
   errorText: {
     color: colors.error,
@@ -103,7 +116,7 @@ export const getStyles = (colors) => StyleSheet.create({
   cancelBtnText: {
     color: colors.secondary,
     fontSize: FONTS.standard,
-    fontWeight: FONTS.lightBold,
+    fontWeight: FONTS.semiBold,
   },
   saveBtn: {
     flex: 1,
@@ -113,7 +126,7 @@ export const getStyles = (colors) => StyleSheet.create({
     alignItems: 'center',
   },
   saveBtnText: {
-    color: '#ffffff',
+    color: '#fff',
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },
