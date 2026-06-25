@@ -56,8 +56,9 @@ function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete, curre
             key={r.id}
             restaurant={r}
             currentUser={currentUser}
-            onEdit={onEdit}
-            onDelete={onDelete}
+            // Only pass edit/delete callbacks if the current user is the specific owner of this restaurant
+            onEdit={currentUser?.id === r.ownerId ? onEdit : null}
+            onDelete={currentUser?.id === r.ownerId ? onDelete : null}
           />
         ))
       ) : (
@@ -73,8 +74,9 @@ function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete, curre
               <RestaurantCard
                 restaurant={item}
                 currentUser={currentUser}
-                onEdit={onEdit}
-                onDelete={onDelete}
+                // Security check - ensure ownership before enabling edit/delete buttons
+                onEdit={currentUser?.id === item.ownerId ? onEdit : null}
+                onDelete={currentUser?.id === item.ownerId ? onDelete : null}
               />
             </View>
           )}
@@ -87,6 +89,9 @@ function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete, curre
 
 export default function HomeScreen() {
   const { user } = useAuth();
+  
+  // This check is fine for the global "Add Restaurant" FAB. 
+  // Any owner can add a NEW restaurant.
   const isOwner = user?.role === 'owner';
 
   const [restaurants, setRestaurants] = useState([]);

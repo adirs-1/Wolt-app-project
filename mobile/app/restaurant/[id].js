@@ -31,7 +31,10 @@ export default function RestaurantMenuPage() {
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
 
-  const isOwner = user?.role === 'owner';
+  // The user is only the owner if their role is 'owner' AND their ID matches the restaurant's ownerId.
+  // We use optional chaining (?.) because 'restaurant' is initially null during loading.
+  const isOwner = user?.role === 'owner' && restaurant?.ownerId === user?.id;
+  
   // cart count for this restaurant specifically
   const cartCount = cartRestaurantId === id ? totalQty : 0;
 
@@ -145,6 +148,7 @@ export default function RestaurantMenuPage() {
 
         <View style={styles.menuHeader}>
           <Text style={styles.menuTitle}>Menu</Text>
+          {/* Add item button only shows if the current user is the REAL owner of this specific restaurant */}
           {isOwner && (
             <TouchableOpacity
               style={styles.addItemBtn}
@@ -174,6 +178,7 @@ export default function RestaurantMenuPage() {
               key={p.id}
               product={p}
               onAddToCart={(product) => addToCart(product, id)}
+              // The ProductCard buttons will only be active if isOwner is true
               onEdit={isOwner ? (product) => { setEditingProduct(product); setShowProductModal(true); } : null}
               onDelete={isOwner ? handleDeleteProduct : null}
             />
