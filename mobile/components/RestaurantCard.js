@@ -1,30 +1,19 @@
-import { View, Text, Image, TouchableOpacity, Alert } from 'react-native';
+import { useState } from 'react';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-// NEW: Import theme context and the dynamic styles generator
 import { useTheme } from '../context/ThemeContext';
 import { getStyles } from '../styles/RestaurantCard.styles';
+import ConfirmModal from './ConfirmModal';
 
 const CATEGORIES = ['All', 'Pizza', 'Sushi', 'Burgers', 'Salads', 'Asian', 'Desserts', 'Vegan', 'Mexican', 'Italian', 'Other'];
 
 export default function RestaurantCard({ restaurant, currentUser, onEdit, onDelete }) {
   const router = useRouter();
-  
-  // Extract active colors and generate styles dynamically on every render
   const { colors } = useTheme();
   const styles = getStyles(colors);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const isMyRestaurant = currentUser && restaurant.ownerId === currentUser.id;
-
-  function handleDelete() {
-    Alert.alert(
-      'Delete Restaurant',
-      'Delete this restaurant and all its menu items?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => onDelete(restaurant.id) },
-      ]
-    );
-  }
 
   return (
     <TouchableOpacity
@@ -66,12 +55,26 @@ export default function RestaurantCard({ restaurant, currentUser, onEdit, onDele
             <TouchableOpacity style={styles.editBtn} onPress={() => onEdit(restaurant)}>
               <Text style={styles.editBtnText}>Edit</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
+            <TouchableOpacity style={styles.deleteBtn} onPress={() => setShowDeleteModal(true)}>
               <Text style={styles.deleteBtnText}>Delete</Text>
             </TouchableOpacity>
           </View>
         )}
       </View>
+
+      <ConfirmModal
+        visible={showDeleteModal}
+        icon="🏚️"
+        title="Delete Restaurant"
+        message={`Delete "${restaurant.name}" and all its menu items? This cannot be undone.`}
+        confirmLabel="Delete"
+        danger
+        onConfirm={() => {
+          setShowDeleteModal(false);
+          onDelete(restaurant.id);
+        }}
+        onCancel={() => setShowDeleteModal(false)}
+      />
     </TouchableOpacity>
   );
 }

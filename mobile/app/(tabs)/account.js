@@ -6,15 +6,15 @@ import {
   TouchableOpacity,
   ScrollView,
   Image,
+  Modal,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../context/AuthContext';
-// Import useTheme to get dynamic colors
 import { useTheme } from '../../context/ThemeContext';
 import api from '../../components/api';
-// Import the getStyles generator instead of the static styles object
+import ConfirmModal from '../../components/ConfirmModal';
 import { getStyles } from '../../styles/account.styles';
 
 export default function AccountScreen() {
@@ -30,6 +30,8 @@ export default function AccountScreen() {
   const [isEditing, setIsEditing] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showImagePreview, setShowImagePreview] = useState(false);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -65,17 +67,30 @@ export default function AccountScreen() {
   }
 
   function handleLogout() {
-    Alert.alert('Log out', 'Are you sure you want to log out?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Log out',
-        style: 'destructive',
-        onPress: () => {
-          logout();
-          router.replace('/login');
-        },
-      },
-    ]);
+    setShowLogoutModal(true);
+  }
+
+  async function handlePickImage() {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) return;
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!result.canceled) {
+      const base64String = `data:image/jpeg;base64,${result.assets[0].base64}`;
+      try {
+        const res = await api.patch(`/api/users/${user.id}`, { image: base64String });
+        if (res.ok) {
+          setProfileData((prev) => ({ ...prev, image: base64String }));
+        }
+      } catch {}
+    }
   }
 
   async function handleSave() {
@@ -153,21 +168,18 @@ export default function AccountScreen() {
   if (!user) {
     return (
       <View style={styles.container}>
+        <View style={styles.pageHeader}>
+          <Text style={styles.pageTitle}>My Account</Text>
+        </View>
         <View style={{ alignItems: 'center', paddingVertical: 60, paddingHorizontal: 24 }}>
-          {/* FIXED: Removed hardcoded '#1a1a1a', replaced with dynamic colors.primary */}
-          <Text style={{ fontSize: 20, fontWeight: '800', color: colors.primary, marginBottom: 12 }}>
-            Not logged in
-          </Text>
-          {/* FIXED: Removed hardcoded '#666', replaced with dynamic colors.secondary */}
           <Text style={{ fontSize: 16, color: colors.secondary, marginBottom: 24, textAlign: 'center' }}>
             Log in to view your profile and orders.
           </Text>
           <TouchableOpacity
-            style={styles.saveBtn}
-            // Using router.push instead of replace to ensure proper navigation from within a Tab
+            style={styles.loginBtn}
             onPress={() => router.push('/login')}
           >
-            <Text style={styles.saveBtnText}>Log in</Text>
+            <Text style={styles.loginBtnText}>Log in</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -179,21 +191,57 @@ export default function AccountScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 60 }}>
-      {/* avatar and name header */}
+      <View style={styles.pageHeader}>
+        <Text style={styles.pageTitle}>My Account</Text>
+      </View>
+
       <View style={styles.avatarSection}>
-        {profileData?.image ? (
-          <Image source={{ uri: profileData.image }} style={styles.avatarImage} />
-        ) : (
-          <View style={styles.avatarCircle}>
-            <Text style={styles.avatarInitials}>{initials}</Text>
-          </View>
-        )}
+        <TouchableOpacity
+          style={styles.avatarWrapper}
+          activeOpacity={0.85}
+          onPress={() => profileData?.image ? setShowImagePreview(true) : handlePickImage()}
+        >
+          {profileData?.image ? (
+            <Image source={{ uri: profileData.image }} style={styles.avatarImage} />
+          ) : (
+            <View style={styles.avatarCircle}>
+              <Text style={styles.avatarInitials}>{initials}</Text>
+            </View>
+          )}
+          <TouchableOpacity style={styles.editBadge} onPress={handlePickImage}>
+            <Text style={styles.editBadgeText}>📷</Text>
+          </TouchableOpacity>
+        </TouchableOpacity>
+
         <Text style={styles.userName}>{profileData?.name || user?.name}</Text>
         <Text style={styles.userEmail}>{profileData?.email || user?.email}</Text>
         <Text style={styles.userRole}>
           {profileData?.role === 'owner' ? 'Restaurant Owner' : 'Customer'}
         </Text>
       </View>
+
+      {/* Full-screen image preview modal */}
+      <Modal
+        visible={showImagePreview}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowImagePreview(false)}
+      >
+        <TouchableOpacity
+          style={styles.previewOverlay}
+          activeOpacity={1}
+          onPress={() => setShowImagePreview(false)}
+        >
+          <Image
+            source={{ uri: profileData?.image }}
+            style={styles.previewImage}
+            resizeMode="cover"
+          />
+          <View style={styles.previewClose}>
+            <Text style={styles.previewCloseText}>✕</Text>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       {/* quick links */}
       <View style={styles.section}>
@@ -326,6 +374,20 @@ export default function AccountScreen() {
           </>
         )}
       </View>
+      <ConfirmModal
+        visible={showLogoutModal}
+        icon="🚪"
+        title="Log out"
+        message="Are you sure you want to log out?"
+        confirmLabel="Log out"
+        danger
+        onConfirm={async () => {
+          setShowLogoutModal(false);
+          await logout();
+          router.replace('/login');
+        }}
+        onCancel={() => setShowLogoutModal(false)}
+      />
     </ScrollView>
   );
 }

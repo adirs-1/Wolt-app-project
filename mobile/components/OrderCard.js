@@ -15,6 +15,9 @@ export default function OrderCard({ order, onDelete }) {
 
   return (
     <View style={styles.card}>
+      <View style={styles.pageHeader}>
+          <Text style={styles.pageTitle}>My Order</Text>
+      </View>
       <View style={styles.cardHeader}>
         <View style={{ flex: 1 }}>
           <Text style={styles.restaurantName}>

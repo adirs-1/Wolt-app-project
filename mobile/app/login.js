@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-// Added ScrollView and Dimensions to support the animated background layout
-import { View, Text, TouchableOpacity, Alert, ScrollView, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import CustomInput from '../components/CustomInput';
 import { getStyles } from '../styles/login.styles';
@@ -68,9 +67,7 @@ export default function LoginScreen() {
             
             // Execute the global login function with the REAL token from the database
             await login(data.token);
-            
-            Alert.alert('Success', 'Logged in successfully!');
-            
+
             // Redirecting to the main app layout. We use replace so the user can't hit "back" to login.
             router.replace('/(tabs)');
             

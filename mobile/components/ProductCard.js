@@ -1,24 +1,13 @@
-import { View, Text, Image, TouchableOpacity, Alert } from 'react-native';
-// NEW: Import useTheme for dynamic colors
+import { useState } from 'react';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
-// CHANGED: Import the dynamic getStyles generator
 import { getStyles } from '../styles/ProductCard.styles';
+import ConfirmModal from './ConfirmModal';
 
 export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) {
-  // NEW: Extract colors and generate styles dynamically
   const { colors } = useTheme();
   const styles = getStyles(colors);
-
-  function handleDelete() {
-    Alert.alert(
-      'Remove Item',
-      'Remove this item from the menu?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => onDelete(product.id) },
-      ]
-    );
-  }
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   return (
     <View style={styles.card}>
@@ -57,9 +46,8 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
             )}
             {onDelete && (
               <TouchableOpacity
-                // FIXED: Replaced hardcoded border color with dynamic colors.error
                 style={[styles.ownerBtn, { borderColor: colors.error }]}
-                onPress={handleDelete}
+                onPress={() => setShowDeleteModal(true)}
               >
                 <Text style={styles.deleteBtnText}>Del</Text>
               </TouchableOpacity>
@@ -67,6 +55,20 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
           </View>
         )}
       </View>
+
+      <ConfirmModal
+        visible={showDeleteModal}
+        icon="🗑️"
+        title="Remove Item"
+        message={`Remove "${product.name}" from the menu?`}
+        confirmLabel="Remove"
+        danger
+        onConfirm={() => {
+          setShowDeleteModal(false);
+          onDelete(product.id);
+        }}
+        onCancel={() => setShowDeleteModal(false)}
+      />
     </View>
   );
 }
