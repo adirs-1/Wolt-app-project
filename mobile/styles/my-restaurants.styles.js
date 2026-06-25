@@ -1,16 +1,16 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+export const getStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   pageHeader: {
     padding: SPACING.lg,
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   backRow: {
     flexDirection: 'row',
@@ -20,27 +20,27 @@ export const styles = StyleSheet.create({
   },
   backText: {
     fontSize: FONTS.standard,
-    color: COLORS.accent,
+    color: colors.accent,
     fontWeight: FONTS.lightBold,
   },
   pageTitle: {
     fontSize: FONTS.xxlarge,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   pageSubtitle: {
     fontSize: FONTS.standard,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginTop: 4,
   },
   errorBanner: {
-    backgroundColor: '#fdecea',
+    backgroundColor: colors.error + '20',
     margin: SPACING.lg,
     borderRadius: 8,
     padding: SPACING.md,
   },
   errorBannerText: {
-    color: COLORS.error,
+    color: colors.error,
     fontSize: FONTS.small,
   },
   listContent: {
@@ -55,20 +55,20 @@ export const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: FONTS.large,
     fontWeight: FONTS.semiBold,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: SPACING.sm,
     textAlign: 'center',
   },
   emptyText: {
     fontSize: FONTS.standard,
-    color: COLORS.secondary,
+    color: colors.secondary,
     textAlign: 'center',
   },
   fab: {
     position: 'absolute',
     bottom: 24,
     right: 20,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
@@ -82,7 +82,7 @@ export const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   fabText: {
-    color: COLORS.cardBg,
+    color: '#ffffff',
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },

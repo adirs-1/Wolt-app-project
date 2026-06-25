@@ -7,11 +7,14 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import { styles } from '../styles/RestaurantFormModal.styles';
+import { useTheme } from '../context/ThemeContext';
+import { getStyles } from '../styles/RestaurantFormModal.styles';
 
 const CATEGORIES = ['Pizza', 'Sushi', 'Burgers', 'Salads', 'Asian', 'Desserts', 'Vegan', 'Mexican', 'Italian', 'Other'];
 
 export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const isEditing = !!restaurant;
 
   const [name, setName] = useState('');
@@ -97,7 +100,7 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
               value={name}
               onChangeText={setName}
               placeholder="Restaurant name"
-              placeholderTextColor="#64748b"
+              placeholderTextColor={colors.secondary}
             />
 
             <Text style={styles.label}>Description</Text>
@@ -107,7 +110,7 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
               onChangeText={setDescription}
               placeholder="Short description"
               multiline
-              placeholderTextColor="#64748b"
+              placeholderTextColor={colors.secondary}
             />
 
             <Text style={styles.label}>Category</Text>
@@ -125,13 +128,13 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
                     paddingVertical: 8,
                     borderRadius: 16,
                     marginRight: 8,
-                    backgroundColor: category === cat ? '#009DE0' : '#1a2e45',
+                    backgroundColor: category === cat ? colors.accent : colors.inputBg,
                   }}
                 >
                   <Text
                     style={{
                       fontSize: 12,
-                      color: category === cat ? '#fff' : '#94a3b8',
+                      color: category === cat ? '#ffffff' : colors.secondary,
                       fontWeight: category === cat ? '600' : '400',
                     }}
                   >
@@ -147,7 +150,7 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
               value={image}
               onChangeText={setImage}
               placeholder="https://example.com/image.jpg"
-              placeholderTextColor="#64748b"
+              placeholderTextColor={colors.secondary}
               autoCapitalize="none"
             />
 
@@ -160,7 +163,7 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
                   onChangeText={setLat}
                   placeholder="32.0853"
                   keyboardType="numeric"
-                  placeholderTextColor="#64748b"
+                  placeholderTextColor={colors.secondary}
                 />
               </View>
               <View style={styles.half}>
@@ -171,7 +174,7 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
                   onChangeText={setLng}
                   placeholder="34.7818"
                   keyboardType="numeric"
-                  placeholderTextColor="#64748b"
+                  placeholderTextColor={colors.secondary}
                 />
               </View>
             </View>

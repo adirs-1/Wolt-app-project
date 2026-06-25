@@ -1,45 +1,45 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+// Exporting a function that receives active colors and generates styles dynamically
+export const getStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   categoryBar: {
     paddingTop: SPACING.md,
     paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.sm,
-    backgroundColor: COLORS.navBg,
+    backgroundColor: colors.navBg,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   categoryBtn: {
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.xs + 2,
     borderRadius: 20,
     marginRight: SPACING.sm,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   categoryBtnActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   categoryBtnText: {
     fontSize: FONTS.small,
     fontWeight: FONTS.lightBold,
-    color: COLORS.secondary,
+    color: colors.secondary,
   },
   categoryBtnTextActive: {
-    color: COLORS.cardBg,
+    color: colors.cardBg,
   },
   sectionContainer: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xl,
   },
-  // row with title block on the left and see all on the right
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -61,20 +61,18 @@ export const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: FONTS.large,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   sectionSubtitle: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
+    color: colors.secondary,
   },
-  // see all / show less button in section header
   seeAllBtn: {
-    color: COLORS.accent,
+    color: colors.accent,
     fontSize: FONTS.small,
     fontWeight: FONTS.lightBold,
     paddingTop: 4,
   },
-  // horizontal carousel - each card wrapper has a fixed width so you can see the next one peeking
   carouselContent: {
     paddingRight: SPACING.lg,
   },
@@ -90,13 +88,13 @@ export const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: FONTS.large,
     fontWeight: FONTS.semiBold,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: SPACING.sm,
     textAlign: 'center',
   },
   emptyText: {
     fontSize: FONTS.standard,
-    color: COLORS.secondary,
+    color: colors.secondary,
     textAlign: 'center',
     marginBottom: SPACING.lg,
   },
@@ -105,10 +103,10 @@ export const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: COLORS.accent,
+    borderColor: colors.accent,
   },
   viewAllBtnText: {
-    color: COLORS.accent,
+    color: colors.accent,
     fontWeight: FONTS.lightBold,
     fontSize: FONTS.standard,
   },
@@ -116,7 +114,7 @@ export const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 24,
     right: 20,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
@@ -130,7 +128,7 @@ export const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   fabText: {
-    color: COLORS.cardBg,
+    color: colors.cardBg,
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },
@@ -141,12 +139,11 @@ export const styles = StyleSheet.create({
     paddingVertical: 80,
   },
   errorText: {
-    color: COLORS.error,
+    color: colors.error,
     textAlign: 'center',
     padding: SPACING.lg,
     fontSize: FONTS.standard,
   },
-  // success toast centered on screen same as the web version
   toastContainer: {
     position: 'absolute',
     top: '40%',

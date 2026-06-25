@@ -1,35 +1,38 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+// REMOVED COLORS from import, passed dynamically
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+// NEW: Exporting a function that receives active colors
+export const getStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   pageHeader: {
     padding: SPACING.lg,
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   pageTitle: {
     fontSize: FONTS.xxlarge,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   pageSubtitle: {
     fontSize: FONTS.standard,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginTop: 4,
   },
   errorBanner: {
-    backgroundColor: '#fdecea',
+    // FIXED: Using the dynamic error color with 20% opacity (hex '20') instead of a hardcoded light red
+    backgroundColor: colors.error + '20',
     margin: SPACING.lg,
     borderRadius: 8,
     padding: SPACING.md,
   },
   errorBannerText: {
-    color: COLORS.error,
+    color: colors.error,
     fontSize: FONTS.small,
   },
   emptyState: {
@@ -40,23 +43,23 @@ export const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: FONTS.large,
     fontWeight: FONTS.semiBold,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: SPACING.sm,
   },
   emptyText: {
     fontSize: FONTS.standard,
-    color: COLORS.secondary,
+    color: colors.secondary,
     textAlign: 'center',
     marginBottom: SPACING.xl,
   },
   browseBtn: {
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 10,
   },
   browseBtnText: {
-    color: COLORS.cardBg,
+    color: colors.cardBg,
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },

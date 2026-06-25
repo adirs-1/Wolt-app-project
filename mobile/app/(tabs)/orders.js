@@ -9,13 +9,20 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
+// NEW: Import useTheme for dynamic colors
+import { useTheme } from '../../context/ThemeContext';
 import api from '../../components/api';
 import OrderCard from '../../components/OrderCard';
-import { styles } from '../../styles/orders.styles';
+// CHANGED: Import the dynamic getStyles generator
+import { getStyles } from '../../styles/orders.styles';
 
 export default function OrdersScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  
+  // NEW: Extract dynamic colors and generate styles
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -83,8 +90,9 @@ export default function OrdersScreen() {
 
   if (loading) {
     return (
-      <View style={styles.spinner}>
-        <ActivityIndicator size="large" color="#009DE0" />
+      <View style={[styles.spinner, { backgroundColor: colors.background }]}>
+        {/* FIXED: Replaced hardcoded '#009DE0' with dynamic colors.accent */}
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -96,12 +104,14 @@ export default function OrdersScreen() {
           <Text style={styles.pageTitle}>My Orders</Text>
         </View>
         <View style={{ alignItems: 'center', paddingVertical: 60 }}>
-          <Text style={{ fontSize: 16, color: '#666', marginBottom: 20 }}>
+          {/* FIXED: Replaced hardcoded '#666' with dynamic colors.secondary */}
+          <Text style={{ fontSize: 16, color: colors.secondary, marginBottom: 20 }}>
             Log in to see your orders.
           </Text>
           <TouchableOpacity
             style={styles.browseBtn}
-            onPress={() => router.replace('/login')}
+            // Better to use push in tabs so back navigation works smoothly
+            onPress={() => router.push('/login')}
           >
             <Text style={styles.browseBtnText}>Log in</Text>
           </TouchableOpacity>

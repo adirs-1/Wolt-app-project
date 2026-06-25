@@ -19,6 +19,9 @@ export const COLORS = {
     border:     '#d0d0d0',
     background: '#f5f5f5',
     cardBg:     '#ffffff',
+    // navBg and inputBg for light mode
+    navBg:      '#ffffff',
+    inputBg:    '#e2e8f0', 
     accent:     '#009DE0',
     accent2:    '#007bb5',
     error:      '#ff5252',
@@ -29,6 +32,9 @@ export const COLORS = {
     border:     '#333333',
     background: '#0f1f35',
     cardBg:     '#142742',
+    // navBg and inputBg for dark mode
+    navBg:      '#0f1f35',
+    inputBg:    '#1a2e45',
     accent:     '#009DE0',
     accent2:    '#66c2ff',
     error:      '#ff6b6b',

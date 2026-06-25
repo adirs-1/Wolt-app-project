@@ -6,9 +6,12 @@ import {
   TextInput,
   TouchableOpacity,
 } from 'react-native';
-import { styles } from '../styles/ProductFormModal.styles';
+import { useTheme } from '../context/ThemeContext';
+import { getStyles } from '../styles/ProductFormModal.styles';
 
 export default function ProductFormModal({ product, onSave, onClose }) {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const isEditing = !!product;
 
   const [name, setName] = useState('');
@@ -65,7 +68,7 @@ export default function ProductFormModal({ product, onSave, onClose }) {
             value={name}
             onChangeText={setName}
             placeholder="Item name"
-            placeholderTextColor="#64748b"
+            placeholderTextColor={colors.secondary}
           />
 
           <Text style={styles.label}>Description</Text>
@@ -75,7 +78,7 @@ export default function ProductFormModal({ product, onSave, onClose }) {
             onChangeText={setDescription}
             placeholder="Short description"
             multiline
-            placeholderTextColor="#64748b"
+            placeholderTextColor={colors.secondary}
           />
 
           <Text style={styles.label}>Price (₪) *</Text>
@@ -85,7 +88,7 @@ export default function ProductFormModal({ product, onSave, onClose }) {
             onChangeText={setPrice}
             placeholder="0.00"
             keyboardType="numeric"
-            placeholderTextColor="#64748b"
+            placeholderTextColor={colors.secondary}
           />
 
           <Text style={styles.label}>Image URL</Text>
@@ -94,7 +97,7 @@ export default function ProductFormModal({ product, onSave, onClose }) {
             value={image}
             onChangeText={setImage}
             placeholder="https://example.com/image.jpg"
-            placeholderTextColor="#64748b"
+            placeholderTextColor={colors.secondary}
             autoCapitalize="none"
           />
 

@@ -1,23 +1,24 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+// Exporting a function that receives active colors and generates styles dynamically
+export const getStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   avatarSection: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     alignItems: 'center',
     paddingVertical: SPACING.xl,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   avatarCircle: {
     width: 90,
     height: 90,
     borderRadius: 45,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: SPACING.md,
@@ -31,40 +32,40 @@ export const styles = StyleSheet.create({
   avatarInitials: {
     fontSize: FONTS.xxlarge,
     fontWeight: FONTS.bold,
-    color: COLORS.cardBg,
+    color: colors.cardBg,
   },
   userName: {
     fontSize: FONTS.large,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   userEmail: {
     fontSize: FONTS.standard,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginTop: 4,
   },
   userRole: {
     fontSize: FONTS.small,
-    color: COLORS.accent,
+    color: colors.accent,
     fontWeight: FONTS.lightBold,
     marginTop: 4,
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
   section: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     marginTop: SPACING.lg,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: colors.border,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   sectionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: SPACING.lg,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
     gap: SPACING.md,
   },
   sectionRowLast: {
@@ -81,49 +82,49 @@ export const styles = StyleSheet.create({
   sectionRowText: {
     flex: 1,
     fontSize: FONTS.standard,
-    color: COLORS.primary,
+    color: colors.primary,
     fontWeight: FONTS.lightBold,
   },
   sectionRowChevron: {
     fontSize: FONTS.large,
-    color: COLORS.secondary,
+    color: colors.secondary,
   },
   sectionRowTextDanger: {
     flex: 1,
     fontSize: FONTS.standard,
-    color: COLORS.error,
+    color: colors.error,
     fontWeight: FONTS.lightBold,
   },
   editSection: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     marginTop: SPACING.lg,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: colors.border,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
     padding: SPACING.lg,
   },
   editSectionTitle: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: SPACING.lg,
   },
   label: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginBottom: 4,
     fontWeight: FONTS.lightBold,
   },
   input: {
     height: FONTS.inputHeight,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.inputBg, // Changed to inputBg for better contrast
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: SPACING.md,
     fontSize: FONTS.standard,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: SPACING.md,
   },
   coordRow: {
@@ -135,30 +136,30 @@ export const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
     marginVertical: SPACING.md,
   },
   errorText: {
-    color: COLORS.error,
+    color: colors.error,
     fontSize: FONTS.small,
     marginBottom: SPACING.sm,
     textAlign: 'center',
   },
   successText: {
-    color: '#2e7d32',
+    color: '#2e7d32', // Keeping success green hardcoded as it usually works on both themes, or can be added to theme later
     fontSize: FONTS.small,
     marginBottom: SPACING.sm,
     textAlign: 'center',
   },
   saveBtn: {
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: SPACING.sm,
   },
   saveBtnText: {
-    color: COLORS.cardBg,
+    color: colors.cardBg,
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },

@@ -8,20 +8,30 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../components/CartContext';
+// NEW: Import useTheme for dynamic colors
+import { useTheme } from '../../context/ThemeContext';
 import api from '../../components/api';
 import ProductCard from '../../components/ProductCard';
 import CartModal from '../../components/CartModal';
 import ProductFormModal from '../../components/ProductFormModal';
-import { styles } from '../../styles/restaurant.[id].styles';
+// CHANGED: Import the dynamic getStyles generator
+import { getStyles } from '../../styles/restaurant.[id].styles';
 
 export default function RestaurantMenuPage() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { user } = useAuth();
   const { addToCart, totalQty, cartRestaurantId } = useCart();
+  
+  // NEW: Extract colors and generate styles dynamically
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
+  const insets = useSafeAreaInsets();
+  const backButtonTopPosition = Math.max(insets.top, 50) + 15;
 
   const [restaurant, setRestaurant] = useState(null);
   const [products, setProducts] = useState([]);
@@ -31,11 +41,7 @@ export default function RestaurantMenuPage() {
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
 
-  // The user is only the owner if their role is 'owner' AND their ID matches the restaurant's ownerId.
-  // We use optional chaining (?.) because 'restaurant' is initially null during loading.
   const isOwner = user?.role === 'owner' && restaurant?.ownerId === user?.id;
-  
-  // cart count for this restaurant specifically
   const cartCount = cartRestaurantId === id ? totalQty : 0;
 
   useEffect(() => {
@@ -101,18 +107,20 @@ export default function RestaurantMenuPage() {
 
   if (loading) {
     return (
-      <View style={styles.spinner}>
-        <ActivityIndicator size="large" color="#009DE0" />
+      <View style={[styles.spinner, { backgroundColor: colors.background }]}>
+        {/* FIXED: Replaced hardcoded color with colors.accent */}
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
 
   if (error && !restaurant) {
     return (
-      <View style={styles.spinner}>
+      <View style={[styles.spinner, { backgroundColor: colors.background }]}>
         <Text style={styles.errorText}>{error}</Text>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={{ color: '#009DE0', marginTop: 12 }}>Go back</Text>
+          {/* FIXED: Dynamic color for go back text */}
+          <Text style={{ color: colors.accent, marginTop: 12 }}>Go back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -120,8 +128,15 @@ export default function RestaurantMenuPage() {
 
   return (
     <View style={styles.container}>
-      {/* back button floats over the banner image */}
-      <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+      <TouchableOpacity 
+        style={[styles.backBtn, { 
+          top: backButtonTopPosition, 
+          zIndex: 9999, 
+          elevation: 10 
+        }]} 
+        onPress={() => router.back()}
+        hitSlop={{ top: 25, bottom: 25, left: 25, right: 25 }}
+      >
         <Text style={styles.backBtnText}>←</Text>
       </TouchableOpacity>
 
@@ -148,7 +163,6 @@ export default function RestaurantMenuPage() {
 
         <View style={styles.menuHeader}>
           <Text style={styles.menuTitle}>Menu</Text>
-          {/* Add item button only shows if the current user is the REAL owner of this specific restaurant */}
           {isOwner && (
             <TouchableOpacity
               style={styles.addItemBtn}
@@ -178,7 +192,6 @@ export default function RestaurantMenuPage() {
               key={p.id}
               product={p}
               onAddToCart={(product) => addToCart(product, id)}
-              // The ProductCard buttons will only be active if isOwner is true
               onEdit={isOwner ? (product) => { setEditingProduct(product); setShowProductModal(true); } : null}
               onDelete={isOwner ? handleDeleteProduct : null}
             />
@@ -186,7 +199,6 @@ export default function RestaurantMenuPage() {
         )}
       </ScrollView>
 
-      {/* floating cart button - only shows when cart has items */}
       {totalQty > 0 && (
         <TouchableOpacity style={styles.cartFab} onPress={() => setShowCart(true)}>
           <Text style={styles.cartFabText}>View cart</Text>

@@ -1,7 +1,14 @@
 import { View, Text, TouchableOpacity } from 'react-native';
-import { styles } from '../styles/OrderCard.styles';
+// NEW: Import useTheme for dynamic colors
+import { useTheme } from '../context/ThemeContext';
+// CHANGED: Import the dynamic getStyles generator
+import { getStyles } from '../styles/OrderCard.styles';
 
 export default function OrderCard({ order, onDelete }) {
+  // NEW: Extract colors and generate styles dynamically
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
   const date = order.createdAt
     ? new Date(order.createdAt).toLocaleString()
     : 'Unknown date';

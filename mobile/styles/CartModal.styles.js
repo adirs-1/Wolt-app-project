@@ -1,14 +1,14 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+export const getStyles = (colors) => StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: '85%',
@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
     borderRadius: 2,
     alignSelf: 'center',
     marginTop: SPACING.md,
@@ -29,16 +29,16 @@ export const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   title: {
     fontSize: FONTS.large,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   closeBtn: {
     fontSize: 22,
-    color: COLORS.secondary,
+    color: colors.secondary,
     padding: 4,
   },
   scroll: {
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
   },
   emptyCartText: {
     fontSize: FONTS.standard,
-    color: COLORS.secondary,
+    color: colors.secondary,
     textAlign: 'center',
   },
   cartItem: {
@@ -63,13 +63,13 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
     gap: SPACING.sm,
   },
   itemName: {
     flex: 1,
     fontSize: FONTS.standard,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   qtyControls: {
     flexDirection: 'row',
@@ -81,26 +81,26 @@ export const styles = StyleSheet.create({
     height: 28,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: COLORS.accent,
+    borderColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   qtyBtnText: {
-    color: COLORS.accent,
+    color: colors.accent,
     fontSize: FONTS.large,
     lineHeight: 22,
   },
   qtyNum: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
-    color: COLORS.primary,
+    color: colors.primary,
     minWidth: 20,
     textAlign: 'center',
   },
   itemPrice: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.lightBold,
-    color: COLORS.primary,
+    color: colors.primary,
     minWidth: 60,
     textAlign: 'right',
   },
@@ -109,21 +109,21 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: SPACING.md,
     borderTopWidth: 2,
-    borderTopColor: COLORS.primary,
+    borderTopColor: colors.primary,
     marginTop: SPACING.sm,
   },
   totalLabel: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   totalAmount: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   locationBox: {
-    backgroundColor: COLORS.inputBg,
+    backgroundColor: colors.inputBg,
     borderRadius: 10,
     padding: SPACING.md,
     marginTop: SPACING.sm,
@@ -132,7 +132,7 @@ export const styles = StyleSheet.create({
   locationLabel: {
     fontSize: FONTS.small,
     fontWeight: FONTS.lightBold,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginBottom: SPACING.sm,
   },
   locationRow: {
@@ -144,27 +144,27 @@ export const styles = StyleSheet.create({
   },
   locationFieldLabel: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginBottom: 4,
   },
   locationInput: {
     height: 40,
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: SPACING.md,
     fontSize: FONTS.standard,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   errorText: {
-    color: COLORS.error,
+    color: colors.error,
     fontSize: FONTS.small,
     marginBottom: SPACING.sm,
     textAlign: 'center',
   },
   placeOrderBtn: {
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
@@ -172,7 +172,7 @@ export const styles = StyleSheet.create({
     marginTop: SPACING.sm,
   },
   placeOrderBtnText: {
-    color: COLORS.cardBg,
+    color: '#ffffff',
     fontSize: FONTS.standard,
     fontWeight: FONTS.bold,
   },
@@ -180,20 +180,22 @@ export const styles = StyleSheet.create({
     opacity: 0.6,
   },
   successBox: {
-    backgroundColor: '#1a3a1a',
+    backgroundColor: colors.accent + '18',
     borderRadius: 10,
     padding: SPACING.lg,
     marginVertical: SPACING.md,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.accent + '60',
   },
   successText: {
-    color: '#00e676',
+    color: colors.accent,
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
     textAlign: 'center',
   },
   successLink: {
-    color: '#00e676',
+    color: colors.accent,
     textDecorationLine: 'underline',
     marginTop: SPACING.sm,
     fontSize: FONTS.small,

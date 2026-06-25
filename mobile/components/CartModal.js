@@ -11,9 +11,12 @@ import { useRouter } from 'expo-router';
 import { useCart } from './CartContext';
 import { useAuth } from '../context/AuthContext';
 import api from './api';
-import { styles } from '../styles/CartModal.styles';
+import { useTheme } from '../context/ThemeContext';
+import { getStyles } from '../styles/CartModal.styles';
 
 export default function CartModal({ visible, restaurantId, onClose }) {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const router = useRouter();
   const { cart, updateQty, clearCart, totalQty, totalPrice } = useCart();
   const { user } = useAuth();
@@ -166,7 +169,7 @@ export default function CartModal({ visible, restaurantId, onClose }) {
                         onChangeText={setDeliveryLat}
                         placeholder="32.0853"
                         keyboardType="numeric"
-                        placeholderTextColor="#64748b"
+                        placeholderTextColor={colors.secondary}
                       />
                     </View>
                     <View style={styles.locationField}>
@@ -177,7 +180,7 @@ export default function CartModal({ visible, restaurantId, onClose }) {
                         onChangeText={setDeliveryLng}
                         placeholder="34.7818"
                         keyboardType="numeric"
-                        placeholderTextColor="#64748b"
+                        placeholderTextColor={colors.secondary}
                       />
                     </View>
                   </View>

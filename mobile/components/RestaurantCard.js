@@ -1,11 +1,18 @@
 import { View, Text, Image, TouchableOpacity, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { styles } from '../styles/RestaurantCard.styles';
+// NEW: Import theme context and the dynamic styles generator
+import { useTheme } from '../context/ThemeContext';
+import { getStyles } from '../styles/RestaurantCard.styles';
 
 const CATEGORIES = ['All', 'Pizza', 'Sushi', 'Burgers', 'Salads', 'Asian', 'Desserts', 'Vegan', 'Mexican', 'Italian', 'Other'];
 
 export default function RestaurantCard({ restaurant, currentUser, onEdit, onDelete }) {
   const router = useRouter();
+  
+  // Extract active colors and generate styles dynamically on every render
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
   const isMyRestaurant = currentUser && restaurant.ownerId === currentUser.id;
 
   function handleDelete() {

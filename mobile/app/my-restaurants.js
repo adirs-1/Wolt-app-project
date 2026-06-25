@@ -11,11 +11,14 @@ import { useAuth } from '../context/AuthContext';
 import api from '../components/api';
 import RestaurantCard from '../components/RestaurantCard';
 import RestaurantFormModal from '../components/RestaurantFormModal';
-import { styles } from '../styles/my-restaurants.styles';
+import { useTheme } from '../context/ThemeContext';
+import { getStyles } from '../styles/my-restaurants.styles';
 
 export default function MyRestaurantsPage() {
   const router = useRouter();
   const { user } = useAuth();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   const [myRestaurants, setMyRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);

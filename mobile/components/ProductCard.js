@@ -1,7 +1,14 @@
 import { View, Text, Image, TouchableOpacity, Alert } from 'react-native';
-import { styles } from '../styles/ProductCard.styles';
+// NEW: Import useTheme for dynamic colors
+import { useTheme } from '../context/ThemeContext';
+// CHANGED: Import the dynamic getStyles generator
+import { getStyles } from '../styles/ProductCard.styles';
 
 export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) {
+  // NEW: Extract colors and generate styles dynamically
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
   function handleDelete() {
     Alert.alert(
       'Remove Item',
@@ -41,7 +48,8 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
           <View style={styles.ownerActions}>
             {onEdit && (
               <TouchableOpacity
-                style={[styles.ownerBtn, { borderColor: '#009DE0' }]}
+                // FIXED: Replaced hardcoded border color with dynamic colors.accent
+                style={[styles.ownerBtn, { borderColor: colors.accent }]}
                 onPress={() => onEdit(product)}
               >
                 <Text style={styles.editBtnText}>Edit</Text>
@@ -49,7 +57,8 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
             )}
             {onDelete && (
               <TouchableOpacity
-                style={[styles.ownerBtn, { borderColor: '#ff5252' }]}
+                // FIXED: Replaced hardcoded border color with dynamic colors.error
+                style={[styles.ownerBtn, { borderColor: colors.error }]}
                 onPress={handleDelete}
               >
                 <Text style={styles.deleteBtnText}>Del</Text>

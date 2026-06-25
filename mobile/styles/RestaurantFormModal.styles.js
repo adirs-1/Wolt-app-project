@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+export const getStyles = (colors) => StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.55)',
@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
   },
   modal: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     borderRadius: 16,
     padding: SPACING.xl,
     maxHeight: '90%',
@@ -17,37 +17,37 @@ export const styles = StyleSheet.create({
   title: {
     fontSize: FONTS.large,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: SPACING.lg,
     textAlign: 'center',
   },
   label: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginBottom: 4,
     fontWeight: FONTS.lightBold,
   },
   input: {
     height: FONTS.inputHeight,
-    backgroundColor: COLORS.inputBg,
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: SPACING.md,
     fontSize: FONTS.standard,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: SPACING.md,
   },
   textArea: {
     height: 80,
-    backgroundColor: COLORS.inputBg,
+    backgroundColor: colors.inputBg,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: SPACING.md,
     paddingTop: SPACING.sm,
     fontSize: FONTS.standard,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: SPACING.md,
     textAlignVertical: 'top',
   },
@@ -69,20 +69,20 @@ export const styles = StyleSheet.create({
     height: 22,
     borderRadius: 4,
     borderWidth: 2,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxChecked: {
-    backgroundColor: COLORS.accent,
-    borderColor: COLORS.accent,
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
   checkboxText: {
     fontSize: FONTS.small,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   errorText: {
-    color: COLORS.error,
+    color: colors.error,
     fontSize: FONTS.small,
     marginBottom: SPACING.sm,
     textAlign: 'center',
@@ -97,11 +97,11 @@ export const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
   },
   cancelBtnText: {
-    color: COLORS.secondary,
+    color: colors.secondary,
     fontSize: FONTS.standard,
     fontWeight: FONTS.lightBold,
   },
@@ -109,11 +109,11 @@ export const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 14,
     borderRadius: 10,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     alignItems: 'center',
   },
   saveBtnText: {
-    color: COLORS.cardBg,
+    color: '#ffffff',
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },

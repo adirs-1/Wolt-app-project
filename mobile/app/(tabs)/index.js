@@ -10,11 +10,14 @@ import {
   Animated,
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
+// NEW: Import theme context and the dynamic styles generator
+import { useTheme } from '../../context/ThemeContext';
+import { getStyles } from '../../styles/index.styles';
+
 import api from '../../components/api';
 import { calculateDistance } from '../../components/geo';
 import RestaurantCard from '../../components/RestaurantCard';
 import RestaurantFormModal from '../../components/RestaurantFormModal';
-import { styles } from '../../styles/index.styles';
 
 const CATEGORIES = [
   'All', 'Pizza', 'Sushi', 'Burgers', 'Salads',
@@ -22,12 +25,14 @@ const CATEGORIES = [
 ];
 
 // one carousel section with horizontal swipe and see all toggle
-// same concept as CarouselSection in the web homepage
 function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete, currentUser }) {
   const [showAll, setShowAll] = useState(false);
   const listRef = useRef(null);
+  
+  // NEW: Extract active colors and generate styles dynamically for this section
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
-  // when the item list changes (category filter) scroll back to the start
   useEffect(() => {
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
   }, [items]);
@@ -50,19 +55,16 @@ function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete, curre
       </View>
 
       {showAll ? (
-        // vertical list when user taps see all
         items.map(r => (
           <RestaurantCard
             key={r.id}
             restaurant={r}
             currentUser={currentUser}
-            // Only pass edit/delete callbacks if the current user is the specific owner of this restaurant
             onEdit={currentUser?.id === r.ownerId ? onEdit : null}
             onDelete={currentUser?.id === r.ownerId ? onDelete : null}
           />
         ))
       ) : (
-        // horizontal swipe carousel - mobile equivalent of the web carousel arrows
         <FlatList
           ref={listRef}
           data={items}
@@ -74,7 +76,6 @@ function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete, curre
               <RestaurantCard
                 restaurant={item}
                 currentUser={currentUser}
-                // Security check - ensure ownership before enabling edit/delete buttons
                 onEdit={currentUser?.id === item.ownerId ? onEdit : null}
                 onDelete={currentUser?.id === item.ownerId ? onDelete : null}
               />
@@ -90,8 +91,10 @@ function CarouselSection({ title, subtitle, icon, items, onEdit, onDelete, curre
 export default function HomeScreen() {
   const { user } = useAuth();
   
-  // This check is fine for the global "Add Restaurant" FAB. 
-  // Any owner can add a NEW restaurant.
+  // NEW: Extract active colors and generate styles dynamically for the main screen
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  
   const isOwner = user?.role === 'owner';
 
   const [restaurants, setRestaurants] = useState([]);
@@ -103,7 +106,6 @@ export default function HomeScreen() {
   const [editTarget, setEditTarget] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
 
-  // animated toast for successful restaurant creation (matches web app behavior)
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const [showToast, setShowToast] = useState(false);
 
@@ -149,7 +151,6 @@ export default function HomeScreen() {
   function triggerSuccessToast() {
     setShowToast(true);
     toastOpacity.setValue(1);
-    // wait 1 second then fade out over 500ms just like the web app does
     setTimeout(() => {
       Animated.timing(toastOpacity, {
         toValue: 0,
@@ -207,7 +208,6 @@ export default function HomeScreen() {
     setShowModal(true);
   }
 
-  // filter by active category
   const filtered =
     activeCategory === 'All'
       ? restaurants
@@ -215,7 +215,6 @@ export default function HomeScreen() {
           r => r.category?.toLowerCase() === activeCategory.toLowerCase()
         );
 
-  // attach distance to each restaurant then sort nearest first when user location is known
   const withDistance = userLocation
     ? filtered
         .map(r => ({
@@ -228,7 +227,6 @@ export default function HomeScreen() {
         .sort((a, b) => a.distance - b.distance)
     : filtered;
 
-  // 3 sections matching the web home page
   const nearbyRestaurants = userLocation
     ? withDistance.filter(r => r.distance <= 10)
     : [];
@@ -245,7 +243,6 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      {/* category filter pill bar */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -284,7 +281,6 @@ export default function HomeScreen() {
         }
         contentContainerStyle={{ paddingBottom: 100 }}
       >
-        {/* section 1 near you - only shows when user has a saved location */}
         <CarouselSection
           title="Near You"
           subtitle="Restaurants within 10 km"
@@ -295,7 +291,6 @@ export default function HomeScreen() {
           currentUser={user}
         />
 
-        {/* section 2 promoted restaurants */}
         <CarouselSection
           title="Promoted"
           subtitle="Featured restaurants"
@@ -306,7 +301,6 @@ export default function HomeScreen() {
           currentUser={user}
         />
 
-        {/* section 3 all restaurants - carousel just like the other two */}
         <CarouselSection
           title="All Restaurants"
           subtitle="Everything available"
@@ -317,7 +311,6 @@ export default function HomeScreen() {
           currentUser={user}
         />
 
-        {/* empty state only shows when there are truly no restaurants */}
         {allRestaurants.length === 0 && (
           <View style={styles.emptyState}>
             <Text style={styles.emptyTitle}>No restaurants here yet</Text>
@@ -341,7 +334,6 @@ export default function HomeScreen() {
 
       </ScrollView>
 
-      {/* owner floating add button */}
       {isOwner && (
         <TouchableOpacity
           style={styles.fab}
@@ -366,7 +358,6 @@ export default function HomeScreen() {
         />
       )}
 
-      {/* success toast matches the web app fade animation */}
       {showToast && (
         <Animated.View style={[styles.toastContainer, { opacity: toastOpacity }]}>
           <Text style={styles.toastText}>✅ Restaurant Added Successfully!</Text>
