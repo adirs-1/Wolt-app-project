@@ -1,6 +1,15 @@
 version: '3.8'
 
 services:
+ # The data base
+  mongodb:
+    image: mongo:latest
+    container_name: wolt_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
   # 1. C++ TCP Server Service (Exercise 2)
   server:
     build: .
@@ -9,7 +18,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./data:/app/data  # Persists user_views.txt on the host machine
+      - ./data:/app/data
 
   # 2. Python Client Service (Exercise 2)
   client:
@@ -31,7 +40,7 @@ services:
     profiles:
       - donotstart
 
-# 4. Node.js MVC Web Server (Backend)
+  # 4. Node.js MVC Web Server (Backend)
   web:
     build: ./web_server
     container_name: web_container
@@ -40,8 +49,14 @@ services:
     environment:
       - CPP_HOST=server
       - CPP_PORT=8080
+      - MONGO_URI=mongodb://mongodb:27017/woltDB
+    depends_on:
+      - mongodb
     env_file:
       - ./web_server/.env
+    volumes:
+      - ./web_server:/app
+      - ./frontend/build:/frontend/build
 
   # 5. React Frontend
   frontend:
@@ -52,4 +67,7 @@ services:
     depends_on:
       - web
     volumes:
-      - ./frontend/src:/app/src # Create a bridge for live-reloading code changes
+      - ./frontend/src:/app/src
+
+volumes:
+  mongodb_data:

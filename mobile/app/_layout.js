@@ -1,6 +1,7 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { ThemeProvider } from '../context/ThemeContext';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { CartProvider } from '../components/CartContext';
 
@@ -30,11 +31,13 @@ function InitialLayout() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <CartProvider>
-        <StatusBar style="auto" />
-        <InitialLayout />
-      </CartProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <CartProvider>
+          <StatusBar style="auto" />
+          <InitialLayout />
+        </CartProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
