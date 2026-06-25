@@ -8,20 +8,30 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../components/CartContext';
+// NEW: Import useTheme for dynamic colors
+import { useTheme } from '../../context/ThemeContext';
 import api from '../../components/api';
 import ProductCard from '../../components/ProductCard';
 import CartModal from '../../components/CartModal';
 import ProductFormModal from '../../components/ProductFormModal';
-import { styles } from '../../styles/restaurant.[id].styles';
+import { calculateDistance } from '../../components/geo';
+import { getStyles } from '../../styles/restaurant.[id].styles';
 
 export default function RestaurantMenuPage() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { user } = useAuth();
   const { addToCart, totalQty, cartRestaurantId } = useCart();
+  
+  // NEW: Extract colors and generate styles dynamically
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
+  const insets = useSafeAreaInsets();
+  const backButtonTopPosition = Math.max(insets.top, 50) + 15;
 
   const [restaurant, setRestaurant] = useState(null);
   const [products, setProducts] = useState([]);
@@ -30,14 +40,26 @@ export default function RestaurantMenuPage() {
   const [showCart, setShowCart] = useState(false);
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [userLocation, setUserLocation] = useState(null);
 
-  const isOwner = user?.role === 'owner';
-  // cart count for this restaurant specifically
+  const isOwner = user?.role === 'owner' && restaurant?.ownerId === user?.id;
   const cartCount = cartRestaurantId === id ? totalQty : 0;
 
   useEffect(() => {
     fetchAll();
   }, [id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    api.get(`/api/users/${user.id}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data?.lat !== undefined && data?.lng !== undefined) {
+          setUserLocation({ lat: data.lat, lng: data.lng });
+        }
+      })
+      .catch(() => {});
+  }, [user?.id]);
 
   async function fetchAll() {
     setLoading(true);
@@ -98,18 +120,20 @@ export default function RestaurantMenuPage() {
 
   if (loading) {
     return (
-      <View style={styles.spinner}>
-        <ActivityIndicator size="large" color="#009DE0" />
+      <View style={[styles.spinner, { backgroundColor: colors.background }]}>
+        {/* FIXED: Replaced hardcoded color with colors.accent */}
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
 
   if (error && !restaurant) {
     return (
-      <View style={styles.spinner}>
+      <View style={[styles.spinner, { backgroundColor: colors.background }]}>
         <Text style={styles.errorText}>{error}</Text>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={{ color: '#009DE0', marginTop: 12 }}>Go back</Text>
+          {/* FIXED: Dynamic color for go back text */}
+          <Text style={{ color: colors.accent, marginTop: 12 }}>Go back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -117,8 +141,15 @@ export default function RestaurantMenuPage() {
 
   return (
     <View style={styles.container}>
-      {/* back button floats over the banner image */}
-      <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+      <TouchableOpacity 
+        style={[styles.backBtn, { 
+          top: backButtonTopPosition, 
+          zIndex: 9999, 
+          elevation: 10 
+        }]} 
+        onPress={() => router.back()}
+        hitSlop={{ top: 25, bottom: 25, left: 25, right: 25 }}
+      >
         <Text style={styles.backBtnText}>←</Text>
       </TouchableOpacity>
 
@@ -137,9 +168,21 @@ export default function RestaurantMenuPage() {
             <Text style={styles.restaurantDesc}>{restaurant.description}</Text>
           ) : null}
           {restaurant?.lat !== undefined && (
-            <Text style={styles.locationText}>
-              📍 {restaurant.lat}, {restaurant.lng}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, gap: 12 }}>
+              <Text style={styles.locationText}>
+                📍 {restaurant.lat.toFixed(4)}, {restaurant.lng.toFixed(4)}
+              </Text>
+              {userLocation && restaurant.lat !== undefined && (() => {
+                const dist = calculateDistance(userLocation.lat, userLocation.lng, restaurant.lat, restaurant.lng);
+                return (
+                  <View style={styles.distanceBadge}>
+                    <Text style={styles.distanceBadgeText}>
+                      {dist < 1 ? '< 1 km away' : `${dist.toFixed(1)} km away`}
+                    </Text>
+                  </View>
+                );
+              })()}
+            </View>
           )}
         </View>
 
@@ -181,7 +224,6 @@ export default function RestaurantMenuPage() {
         )}
       </ScrollView>
 
-      {/* floating cart button - only shows when cart has items */}
       {totalQty > 0 && (
         <TouchableOpacity style={styles.cartFab} onPress={() => setShowCart(true)}>
           <Text style={styles.cartFabText}>View cart</Text>

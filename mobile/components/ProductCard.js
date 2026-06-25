@@ -1,17 +1,13 @@
-import { View, Text, Image, TouchableOpacity, Alert } from 'react-native';
-import { styles } from '../styles/ProductCard.styles';
+import { useState } from 'react';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { useTheme } from '../context/ThemeContext';
+import { getStyles } from '../styles/ProductCard.styles';
+import ConfirmModal from './ConfirmModal';
 
 export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) {
-  function handleDelete() {
-    Alert.alert(
-      'Remove Item',
-      'Remove this item from the menu?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => onDelete(product.id) },
-      ]
-    );
-  }
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   return (
     <View style={styles.card}>
@@ -41,7 +37,8 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
           <View style={styles.ownerActions}>
             {onEdit && (
               <TouchableOpacity
-                style={[styles.ownerBtn, { borderColor: '#009DE0' }]}
+                // FIXED: Replaced hardcoded border color with dynamic colors.accent
+                style={[styles.ownerBtn, { borderColor: colors.accent }]}
                 onPress={() => onEdit(product)}
               >
                 <Text style={styles.editBtnText}>Edit</Text>
@@ -49,8 +46,8 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
             )}
             {onDelete && (
               <TouchableOpacity
-                style={[styles.ownerBtn, { borderColor: '#ff5252' }]}
-                onPress={handleDelete}
+                style={[styles.ownerBtn, { borderColor: colors.error }]}
+                onPress={() => setShowDeleteModal(true)}
               >
                 <Text style={styles.deleteBtnText}>Del</Text>
               </TouchableOpacity>
@@ -58,6 +55,20 @@ export default function ProductCard({ product, onAddToCart, onEdit, onDelete }) 
           </View>
         )}
       </View>
+
+      <ConfirmModal
+        visible={showDeleteModal}
+        icon="🗑️"
+        title="Remove Item"
+        message={`Remove "${product.name}" from the menu?`}
+        confirmLabel="Remove"
+        danger
+        onConfirm={() => {
+          setShowDeleteModal(false);
+          onDelete(product.id);
+        }}
+        onCancel={() => setShowDeleteModal(false)}
+      />
     </View>
   );
 }

@@ -1,14 +1,16 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+// REMOVED COLORS
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+// NEW: Dynamic styles function
+export const getStyles = (colors) => StyleSheet.create({
   card: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     marginHorizontal: SPACING.lg,
     marginTop: SPACING.md,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     overflow: 'hidden',
   },
   cardHeader: {
@@ -17,17 +19,17 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
     padding: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   restaurantName: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
     flex: 1,
   },
   orderDate: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginTop: 2,
   },
   deleteBtn: {
@@ -35,12 +37,12 @@ export const styles = StyleSheet.create({
   },
   deleteBtnText: {
     fontSize: 18,
-    color: COLORS.secondary,
+    color: colors.secondary,
   },
   itemsSection: {
     padding: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   itemRow: {
     flexDirection: 'row',
@@ -49,12 +51,12 @@ export const styles = StyleSheet.create({
   },
   itemName: {
     fontSize: FONTS.small,
-    color: COLORS.primary,
+    color: colors.primary,
     flex: 1,
   },
   itemQtyPrice: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
+    color: colors.secondary,
   },
   footer: {
     flexDirection: 'row',
@@ -65,15 +67,15 @@ export const styles = StyleSheet.create({
   totalLabel: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   totalAmount: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.bold,
-    color: COLORS.accent,
+    color: colors.accent,
   },
   locationText: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
+    color: colors.secondary,
   },
 });

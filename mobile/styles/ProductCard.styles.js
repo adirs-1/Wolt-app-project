@@ -1,9 +1,11 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+// REMOVED COLORS
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+// NEW: Dynamic styles function
+export const getStyles = (colors) => StyleSheet.create({
   card: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     borderRadius: 10,
     marginHorizontal: SPACING.lg,
     marginBottom: SPACING.md,
@@ -11,20 +13,20 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     gap: SPACING.md,
   },
   image: {
     width: 80,
     height: 80,
     borderRadius: 8,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   imagePlaceholder: {
     width: 80,
     height: 80,
     borderRadius: 8,
-    backgroundColor: COLORS.inputBg,
+    backgroundColor: colors.inputBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -37,51 +39,55 @@ export const styles = StyleSheet.create({
   name: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: 2,
   },
   description: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginBottom: SPACING.xs,
     lineHeight: FONTS.lineHeight,
   },
   price: {
     fontSize: FONTS.standard,
     fontWeight: FONTS.bold,
-    color: COLORS.accent,
+    color: colors.accent,
   },
   right: {
     alignItems: 'flex-end',
     gap: SPACING.sm,
   },
   addBtn: {
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     borderRadius: 8,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
   },
   addBtnText: {
-    color: COLORS.cardBg,
+    color: colors.cardBg,
     fontSize: FONTS.small,
     fontWeight: FONTS.lightBold,
   },
+  // ADDED: Moved owner buttons shared styling here so it's dynamic
   ownerActions: {
     flexDirection: 'row',
-    gap: SPACING.xs,
+    gap: SPACING.sm,
+    marginTop: SPACING.xs,
   },
   ownerBtn: {
-    borderRadius: 6,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 4,
+    borderRadius: 6,
     borderWidth: 1,
   },
   editBtnText: {
-    color: COLORS.accent,
+    color: colors.accent,
     fontSize: FONTS.small,
+    fontWeight: FONTS.lightBold,
   },
   deleteBtnText: {
-    color: COLORS.error,
+    color: colors.error,
     fontSize: FONTS.small,
+    fontWeight: FONTS.lightBold,
   },
 });

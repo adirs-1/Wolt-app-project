@@ -10,10 +10,18 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import api from '../../components/api';
-import { styles } from '../../styles/search.styles';
+// NEW: Import useTheme to get dynamic colors
+import { useTheme } from '../../context/ThemeContext';
+// CHANGED: Import the getStyles generator instead of the static styles object
+import { getStyles } from '../../styles/search.styles';
 
 export default function SearchScreen() {
   const router = useRouter();
+  
+  // NEW: Extract colors from ThemeContext and generate dynamic styles
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
   const [query, setQuery] = useState('');
   const [results, setResults] = useState({ restaurants: [], products: [] });
   const [loading, setLoading] = useState(false);
@@ -63,7 +71,8 @@ export default function SearchScreen() {
           }}
           onSubmitEditing={() => handleSearch(query)}
           placeholder="Search restaurants or dishes..."
-          placeholderTextColor="#64748b"
+          // FIXED: Removed hardcoded '#64748b', replaced with dynamic colors.secondary
+          placeholderTextColor={colors.secondary}
           returnKeyType="search"
           clearButtonMode="while-editing"
         />
@@ -82,7 +91,8 @@ export default function SearchScreen() {
 
       {loading && (
         <View style={styles.spinner}>
-          <ActivityIndicator size="large" color="#009DE0" />
+          {/* FIXED: Removed hardcoded '#009DE0', replaced with dynamic colors.accent */}
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       )}
 

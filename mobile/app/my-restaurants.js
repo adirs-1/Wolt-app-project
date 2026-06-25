@@ -7,15 +7,20 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import api from '../components/api';
 import RestaurantCard from '../components/RestaurantCard';
 import RestaurantFormModal from '../components/RestaurantFormModal';
-import { styles } from '../styles/my-restaurants.styles';
+import { useTheme } from '../context/ThemeContext';
+import { getStyles } from '../styles/my-restaurants.styles';
 
 export default function MyRestaurantsPage() {
   const router = useRouter();
   const { user } = useAuth();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  const insets = useSafeAreaInsets();
 
   const [myRestaurants, setMyRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -106,7 +111,7 @@ export default function MyRestaurantsPage() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.pageHeader}>
+      <View style={[styles.pageHeader, { paddingTop: insets.top + 12 }]}>
         <TouchableOpacity style={styles.backRow} onPress={() => router.back()}>
           <Text style={styles.backText}>← Back</Text>
         </TouchableOpacity>

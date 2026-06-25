@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-// Added ScrollView and Dimensions to support the animated background layout
-import { View, Text, TouchableOpacity, Alert, ScrollView, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import CustomInput from '../components/CustomInput';
 import { getStyles } from '../styles/login.styles';
@@ -9,6 +8,8 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 // Importing the animation component
 import AnimatedEmojiGrid from '../components/AnimatedEmojiGrid';
+// Import our custom api tool to communicate with the backend
+import api from '../components/api';
 
 // Fetch screen dimensions to calculate the transparent spacer height
 const { height } = Dimensions.get('window');
@@ -20,7 +21,7 @@ export default function LoginScreen() {
     const { theme, toggleTheme, colors } = useTheme();
     const styles = getStyles(colors);
 
-    // NEW: Extracting the login function from our global AuthContext
+    // Extracting the login function from our global AuthContext
     const { login } = useAuth();
 
     const [credentials, setCredentials] = useState({
@@ -46,17 +47,34 @@ export default function LoginScreen() {
             return;
         }
 
-        console.log('Credentials ready to send:', credentials);
+        try {
+            // Making a POST request to our backend server
+            // We assume the endpoint is /api/tokens (Standard for TokenRoutes.js)
+            const res = await api.post('/api/tokens', {
+                email: credentials.email.trim().toLowerCase(),
+                password: credentials.password
+            });
 
-        // Mocking a successful login from the server. 
-        // We use our global login function with a fake JWT token.
-        // When Adir finishes the backend, we will replace this with an actual API call.
-        await login('mock-jwt-token-12345');
-        
-        Alert.alert('Success', 'Logged in successfully! (Mock)');
-        
-        // Redirecting to the main app layout. We use replace so the user can't hit "back" to login.
-        router.replace('/(tabs)');
+            // If the server responds with an error (e.g., 401 Unauthorized)
+            if (!res.ok) {
+                // Try to parse the error message from the backend, fallback to generic if fails
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.error || 'Invalid email or password.');
+            }
+
+            // Extracting the response data which should contain the real JWT token
+            const data = await res.json();
+            
+            // Execute the global login function with the REAL token from the database
+            await login(data.token);
+
+            // Redirecting to the main app layout. We use replace so the user can't hit "back" to login.
+            router.replace('/(tabs)');
+            
+        } catch (err) {
+            // Display the error message caught during the API call
+            setError(err.message);
+        }
     };
 
     return (
@@ -97,6 +115,7 @@ export default function LoginScreen() {
                         onChangeText={(text) => handleChange('email', text)}
                         placeholder="Enter your email"
                         keyboardType="email-address"
+                        autoCapitalize="none"
                     />
 
                     <CustomInput

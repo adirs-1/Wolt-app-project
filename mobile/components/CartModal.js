@@ -11,9 +11,13 @@ import { useRouter } from 'expo-router';
 import { useCart } from './CartContext';
 import { useAuth } from '../context/AuthContext';
 import api from './api';
-import { styles } from '../styles/CartModal.styles';
+import { useTheme } from '../context/ThemeContext';
+import { getStyles } from '../styles/CartModal.styles';
+import ConfirmModal from './ConfirmModal';
 
 export default function CartModal({ visible, restaurantId, onClose }) {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const router = useRouter();
   const { cart, updateQty, clearCart, totalQty, totalPrice } = useCart();
   const { user } = useAuth();
@@ -21,6 +25,7 @@ export default function CartModal({ visible, restaurantId, onClose }) {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const [deliveryLat, setDeliveryLat] = useState('');
   const [deliveryLng, setDeliveryLng] = useState('');
 
@@ -47,8 +52,7 @@ export default function CartModal({ visible, restaurantId, onClose }) {
 
   async function handlePlaceOrder() {
     if (!user) {
-      onClose();
-      router.replace('/login');
+      setShowLoginModal(true);
       return;
     }
 
@@ -166,7 +170,7 @@ export default function CartModal({ visible, restaurantId, onClose }) {
                         onChangeText={setDeliveryLat}
                         placeholder="32.0853"
                         keyboardType="numeric"
-                        placeholderTextColor="#64748b"
+                        placeholderTextColor={colors.secondary}
                       />
                     </View>
                     <View style={styles.locationField}>
@@ -177,7 +181,7 @@ export default function CartModal({ visible, restaurantId, onClose }) {
                         onChangeText={setDeliveryLng}
                         placeholder="34.7818"
                         keyboardType="numeric"
-                        placeholderTextColor="#64748b"
+                        placeholderTextColor={colors.secondary}
                       />
                     </View>
                   </View>
@@ -213,6 +217,21 @@ export default function CartModal({ visible, restaurantId, onClose }) {
           </ScrollView>
         </View>
       </View>
+
+      <ConfirmModal
+        visible={showLoginModal}
+        icon="👤"
+        title="Login Required"
+        message="You need to be logged in to place an order. Would you like to log in now?"
+        confirmLabel="Log in"
+        cancelLabel="Stay here"
+        onConfirm={() => {
+          setShowLoginModal(false);
+          onClose();
+          router.replace('/login');
+        }}
+        onCancel={() => setShowLoginModal(false)}
+      />
     </Modal>
   );
 }

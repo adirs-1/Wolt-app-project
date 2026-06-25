@@ -24,4 +24,28 @@ export const styles = StyleSheet.create({
     color: COLORS.accent,
     letterSpacing: -1,
   },
+  logoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    flexShrink: 1,
+  },
+  locationPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.accent + '18',
+    borderRadius: 12,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 3,
+    maxWidth: 160,
+    gap: 3,
+  },
+  locationPillIcon: {
+    fontSize: 11,
+  },
+  locationPillText: {
+    fontSize: 12,
+    color: COLORS.accent,
+    fontWeight: '600',
+  },
 });

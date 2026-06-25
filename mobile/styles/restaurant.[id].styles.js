@@ -1,20 +1,22 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+// REMOVED COLORS from import, as it will be passed dynamically
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+// NEW: Exporting a function that receives active colors and generates styles dynamically
+export const getStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   banner: {
     width: '100%',
     height: 220,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   bannerPlaceholder: {
     width: '100%',
     height: 220,
-    backgroundColor: COLORS.inputBg,
+    backgroundColor: colors.inputBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -22,26 +24,36 @@ export const styles = StyleSheet.create({
     fontSize: 64,
   },
   headerBox: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     padding: SPACING.lg,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: colors.border,
   },
   restaurantName: {
     fontSize: FONTS.xxlarge,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
     marginBottom: SPACING.xs,
   },
   restaurantDesc: {
     fontSize: FONTS.standard,
-    color: COLORS.secondary,
+    color: colors.secondary,
     lineHeight: FONTS.lineHeight,
   },
   locationText: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
-    marginTop: SPACING.sm,
+    color: colors.secondary,
+  },
+  distanceBadge: {
+    backgroundColor: colors.accent + '18',
+    borderRadius: 8,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 3,
+  },
+  distanceBadgeText: {
+    fontSize: FONTS.small,
+    color: colors.accent,
+    fontWeight: FONTS.lightBold,
   },
   menuHeader: {
     flexDirection: 'row',
@@ -53,16 +65,16 @@ export const styles = StyleSheet.create({
   menuTitle: {
     fontSize: FONTS.large,
     fontWeight: FONTS.bold,
-    color: COLORS.primary,
+    color: colors.primary,
   },
   addItemBtn: {
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     borderRadius: 8,
   },
   addItemBtnText: {
-    color: COLORS.cardBg,
+    color: colors.cardBg,
     fontSize: FONTS.small,
     fontWeight: FONTS.lightBold,
   },
@@ -72,14 +84,14 @@ export const styles = StyleSheet.create({
   },
   emptyMenuText: {
     fontSize: FONTS.standard,
-    color: COLORS.secondary,
+    color: colors.secondary,
     textAlign: 'center',
   },
   cartFab: {
     position: 'absolute',
     bottom: 24,
     right: 20,
-    backgroundColor: COLORS.accent,
+    backgroundColor: colors.accent,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
@@ -93,12 +105,12 @@ export const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   cartFabText: {
-    color: COLORS.cardBg,
+    color: colors.cardBg,
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },
   cartBadge: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     borderRadius: 10,
     minWidth: 20,
     height: 20,
@@ -107,13 +119,12 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   cartBadgeText: {
-    color: COLORS.accent,
+    color: colors.accent,
     fontSize: FONTS.small,
     fontWeight: FONTS.bold,
   },
   backBtn: {
     position: 'absolute',
-    top: 50,
     left: 16,
     backgroundColor: 'rgba(0,0,0,0.45)',
     borderRadius: 20,
@@ -121,10 +132,9 @@ export const styles = StyleSheet.create({
     height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 10,
   },
   backBtnText: {
-    color: '#fff',
+    color: '#fff', // White is best for contrast over the dark transparent circle background
     fontSize: 18,
     fontWeight: FONTS.bold,
   },
@@ -134,7 +144,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   errorText: {
-    color: COLORS.error,
+    color: colors.error,
     textAlign: 'center',
     padding: SPACING.lg,
     fontSize: FONTS.standard,

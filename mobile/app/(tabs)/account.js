@@ -6,23 +6,32 @@ import {
   TouchableOpacity,
   ScrollView,
   Image,
+  Modal,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import api from '../../components/api';
-import { styles } from '../../styles/account.styles';
+import ConfirmModal from '../../components/ConfirmModal';
+import { getStyles } from '../../styles/account.styles';
 
 export default function AccountScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
+  
+  // Extract colors from ThemeContext and generate dynamic styles
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showImagePreview, setShowImagePreview] = useState(false);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -58,17 +67,30 @@ export default function AccountScreen() {
   }
 
   function handleLogout() {
-    Alert.alert('Log out', 'Are you sure you want to log out?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Log out',
-        style: 'destructive',
-        onPress: () => {
-          logout();
-          router.replace('/login');
-        },
-      },
-    ]);
+    setShowLogoutModal(true);
+  }
+
+  async function handlePickImage() {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) return;
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!result.canceled) {
+      const base64String = `data:image/jpeg;base64,${result.assets[0].base64}`;
+      try {
+        const res = await api.patch(`/api/users/${user.id}`, { image: base64String });
+        if (res.ok) {
+          setProfileData((prev) => ({ ...prev, image: base64String }));
+        }
+      } catch {}
+    }
   }
 
   async function handleSave() {
@@ -136,8 +158,8 @@ export default function AccountScreen() {
 
   if (loading) {
     return (
-      <View style={styles.spinner}>
-        <ActivityIndicator size="large" color="#009DE0" />
+      <View style={[styles.spinner, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -146,18 +168,18 @@ export default function AccountScreen() {
   if (!user) {
     return (
       <View style={styles.container}>
+        <View style={styles.pageHeader}>
+          <Text style={styles.pageTitle}>My Account</Text>
+        </View>
         <View style={{ alignItems: 'center', paddingVertical: 60, paddingHorizontal: 24 }}>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: '#1a1a1a', marginBottom: 12 }}>
-            Not logged in
-          </Text>
-          <Text style={{ fontSize: 16, color: '#666', marginBottom: 24, textAlign: 'center' }}>
+          <Text style={{ fontSize: 16, color: colors.secondary, marginBottom: 24, textAlign: 'center' }}>
             Log in to view your profile and orders.
           </Text>
           <TouchableOpacity
-            style={styles.saveBtn}
-            onPress={() => router.replace('/login')}
+            style={styles.loginBtn}
+            onPress={() => router.push('/login')}
           >
-            <Text style={styles.saveBtnText}>Log in</Text>
+            <Text style={styles.loginBtnText}>Log in</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -169,21 +191,57 @@ export default function AccountScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 60 }}>
-      {/* avatar and name header */}
+      <View style={styles.pageHeader}>
+        <Text style={styles.pageTitle}>My Account</Text>
+      </View>
+
       <View style={styles.avatarSection}>
-        {profileData?.image ? (
-          <Image source={{ uri: profileData.image }} style={styles.avatarImage} />
-        ) : (
-          <View style={styles.avatarCircle}>
-            <Text style={styles.avatarInitials}>{initials}</Text>
-          </View>
-        )}
+        <TouchableOpacity
+          style={styles.avatarWrapper}
+          activeOpacity={0.85}
+          onPress={() => profileData?.image ? setShowImagePreview(true) : handlePickImage()}
+        >
+          {profileData?.image ? (
+            <Image source={{ uri: profileData.image }} style={styles.avatarImage} />
+          ) : (
+            <View style={styles.avatarCircle}>
+              <Text style={styles.avatarInitials}>{initials}</Text>
+            </View>
+          )}
+          <TouchableOpacity style={styles.editBadge} onPress={handlePickImage}>
+            <Text style={styles.editBadgeText}>📷</Text>
+          </TouchableOpacity>
+        </TouchableOpacity>
+
         <Text style={styles.userName}>{profileData?.name || user?.name}</Text>
         <Text style={styles.userEmail}>{profileData?.email || user?.email}</Text>
         <Text style={styles.userRole}>
           {profileData?.role === 'owner' ? 'Restaurant Owner' : 'Customer'}
         </Text>
       </View>
+
+      {/* Full-screen image preview modal */}
+      <Modal
+        visible={showImagePreview}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowImagePreview(false)}
+      >
+        <TouchableOpacity
+          style={styles.previewOverlay}
+          activeOpacity={1}
+          onPress={() => setShowImagePreview(false)}
+        >
+          <Image
+            source={{ uri: profileData?.image }}
+            style={styles.previewImage}
+            resizeMode="cover"
+          />
+          <View style={styles.previewClose}>
+            <Text style={styles.previewCloseText}>✕</Text>
+          </View>
+        </TouchableOpacity>
+      </Modal>
 
       {/* quick links */}
       <View style={styles.section}>
@@ -217,11 +275,13 @@ export default function AccountScreen() {
           <Text style={styles.editSectionTitle}>Profile Details</Text>
           {!isEditing ? (
             <TouchableOpacity onPress={() => { setIsEditing(true); setSuccess(''); }}>
-              <Text style={{ color: '#009DE0', fontSize: 14, fontWeight: '600' }}>Edit</Text>
+              {/* FIXED: Removed hardcoded '#009DE0', replaced with dynamic colors.accent */}
+              <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '600' }}>Edit</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => { setIsEditing(false); setError(''); setSuccess(''); }}>
-              <Text style={{ color: '#666', fontSize: 14 }}>Cancel</Text>
+              {/* FIXED: Removed hardcoded '#666', replaced with dynamic colors.secondary */}
+              <Text style={{ color: colors.secondary, fontSize: 14 }}>Cancel</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -235,7 +295,8 @@ export default function AccountScreen() {
           value={name}
           onChangeText={setName}
           editable={isEditing}
-          placeholderTextColor="#64748b"
+          // FIXED: Removed hardcoded '#64748b', replaced with dynamic colors.secondary
+          placeholderTextColor={colors.secondary}
         />
 
         <Text style={styles.label}>Phone Number</Text>
@@ -245,12 +306,13 @@ export default function AccountScreen() {
           onChangeText={setPhone}
           editable={isEditing}
           keyboardType="phone-pad"
-          placeholderTextColor="#64748b"
+          placeholderTextColor={colors.secondary}
         />
 
         <Text style={styles.label}>Email (cannot be changed)</Text>
         <TextInput
-          style={[styles.input, { color: '#999' }]}
+          // FIXED: Removed hardcoded '#999', replaced with dynamic colors.secondary
+          style={[styles.input, { color: colors.secondary }]}
           value={profileData?.email || ''}
           editable={false}
         />
@@ -268,7 +330,7 @@ export default function AccountScreen() {
               editable={isEditing}
               keyboardType="numeric"
               placeholder="32.0853"
-              placeholderTextColor="#64748b"
+              placeholderTextColor={colors.secondary}
             />
           </View>
           <View style={styles.coordField}>
@@ -280,7 +342,7 @@ export default function AccountScreen() {
               editable={isEditing}
               keyboardType="numeric"
               placeholder="34.7818"
-              placeholderTextColor="#64748b"
+              placeholderTextColor={colors.secondary}
             />
           </View>
         </View>
@@ -295,7 +357,7 @@ export default function AccountScreen() {
               onChangeText={setPassword}
               secureTextEntry
               placeholder="Leave blank to keep current"
-              placeholderTextColor="#64748b"
+              placeholderTextColor={colors.secondary}
             />
             <Text style={styles.label}>Confirm Password</Text>
             <TextInput
@@ -304,7 +366,7 @@ export default function AccountScreen() {
               onChangeText={setConfirmPassword}
               secureTextEntry
               placeholder="Repeat new password"
-              placeholderTextColor="#64748b"
+              placeholderTextColor={colors.secondary}
             />
             <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
               <Text style={styles.saveBtnText}>Save Changes</Text>
@@ -312,6 +374,20 @@ export default function AccountScreen() {
           </>
         )}
       </View>
+      <ConfirmModal
+        visible={showLogoutModal}
+        icon="🚪"
+        title="Log out"
+        message="Are you sure you want to log out?"
+        confirmLabel="Log out"
+        danger
+        onConfirm={async () => {
+          setShowLogoutModal(false);
+          await logout();
+          router.replace('/login');
+        }}
+        onCancel={() => setShowLogoutModal(false)}
+      />
     </ScrollView>
   );
 }

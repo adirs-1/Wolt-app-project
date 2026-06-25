@@ -1,14 +1,15 @@
 import { StyleSheet } from 'react-native';
-import { COLORS, FONTS, SPACING } from './Theme';
+import { FONTS, SPACING } from './Theme';
 
-export const styles = StyleSheet.create({
+// Exporting a function to generate dynamic styles based on active colors
+export const getStyles = (colors) => StyleSheet.create({
   card: {
-    backgroundColor: COLORS.cardBg,
+    backgroundColor: colors.cardBg,
     borderRadius: 12,
     marginBottom: SPACING.md,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     elevation: 2,
     shadowColor: '#000',
     shadowOpacity: 0.07,
@@ -18,12 +19,12 @@ export const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: 160,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
   },
   imagePlaceholder: {
     width: '100%',
     height: 160,
-    backgroundColor: COLORS.inputBg,
+    backgroundColor: colors.inputBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -42,18 +43,18 @@ export const styles = StyleSheet.create({
   name: {
     fontSize: FONTS.large,
     fontWeight: FONTS.semiBold,
-    color: COLORS.primary,
+    color: colors.primary,
     flex: 1,
   },
   categoryBadge: {
-    backgroundColor: COLORS.accent + '18',
+    backgroundColor: colors.accent + '18',
     borderRadius: 6,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 2,
   },
   categoryText: {
     fontSize: FONTS.small,
-    color: COLORS.accent,
+    color: colors.accent,
     fontWeight: FONTS.lightBold,
   },
   promotedBadge: {
@@ -70,7 +71,7 @@ export const styles = StyleSheet.create({
   },
   description: {
     fontSize: FONTS.small,
-    color: COLORS.secondary,
+    color: colors.secondary,
     marginBottom: SPACING.sm,
     lineHeight: FONTS.lineHeight,
   },
@@ -84,11 +85,11 @@ export const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: COLORS.accent,
+    borderColor: colors.accent,
     alignItems: 'center',
   },
   editBtnText: {
-    color: COLORS.accent,
+    color: colors.accent,
     fontSize: FONTS.small,
     fontWeight: FONTS.lightBold,
   },
@@ -97,12 +98,28 @@ export const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: COLORS.error,
+    borderColor: colors.error,
     alignItems: 'center',
   },
   deleteBtnText: {
-    color: COLORS.error,
+    color: colors.error,
     fontSize: FONTS.small,
+    fontWeight: FONTS.lightBold,
+  },
+  distanceBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    backgroundColor: colors.inputBg,
+    borderRadius: 8,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 3,
+    marginTop: SPACING.xs,
+    gap: 3,
+  },
+  distanceBadgeText: {
+    fontSize: FONTS.small,
+    color: colors.secondary,
     fontWeight: FONTS.lightBold,
   },
 });

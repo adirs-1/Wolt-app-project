@@ -15,10 +15,22 @@ export const AuthProvider = ({ children }) => {
         AsyncStorage.getItem('jwt_token').then((saved) => {
             if (saved) {
                 const decoded = decodeToken(saved);
-                setToken(saved);
-                setUser(decoded);
-                setIsLoggedIn(true);
-                setAuthToken(saved, decoded?.id);
+                
+                // We check if the decoded token is valid and not null
+                if (decoded) {
+                    setToken(saved);
+                    setUser(decoded);
+                    setIsLoggedIn(true);
+                    setAuthToken(saved, decoded?.id);
+                } else {
+                    // The token is invalid, corrupted, or fake (like our old mock token).
+                    // We MUST remove it from storage to prevent a "ghost" logged-in state.
+                    AsyncStorage.removeItem('jwt_token');
+                    setToken(null);
+                    setUser(null);
+                    setIsLoggedIn(false);
+                    setAuthToken(null, null);
+                }
             }
             setIsLoading(false);
         }).catch(() => setIsLoading(false));

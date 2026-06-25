@@ -6,9 +6,12 @@ import {
   TextInput,
   TouchableOpacity,
 } from 'react-native';
-import { styles } from '../styles/ProductFormModal.styles';
+import { useTheme } from '../context/ThemeContext';
+import { getStyles } from '../styles/ProductFormModal.styles';
 
 export default function ProductFormModal({ product, onSave, onClose }) {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   const isEditing = !!product;
 
   const [name, setName] = useState('');
@@ -52,20 +55,19 @@ export default function ProductFormModal({ product, onSave, onClose }) {
   }
 
   return (
-    <Modal visible animationType="fade" transparent onRequestClose={onClose}>
+    <Modal transparent animationType="fade" visible={true} onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={styles.modal}>
-          <Text style={styles.title}>
-            {isEditing ? 'Edit Menu Item' : 'Add Menu Item'}
-          </Text>
+          <Text style={styles.title}>{isEditing ? 'Edit Item' : 'New Item'}</Text>
 
-          <Text style={styles.label}>Name *</Text>
+          {/* ADDED: Red asterisk to Item Name */}
+          <Text style={styles.label}>Item Name <Text style={styles.asterisk}>*</Text></Text>
           <TextInput
             style={styles.input}
             value={name}
             onChangeText={setName}
-            placeholder="Item name"
-            placeholderTextColor="#64748b"
+            placeholder="e.g., Margherita Pizza"
+            placeholderTextColor={colors.secondary}
           />
 
           <Text style={styles.label}>Description</Text>
@@ -75,17 +77,18 @@ export default function ProductFormModal({ product, onSave, onClose }) {
             onChangeText={setDescription}
             placeholder="Short description"
             multiline
-            placeholderTextColor="#64748b"
+            placeholderTextColor={colors.secondary}
           />
 
-          <Text style={styles.label}>Price (₪) *</Text>
+          {/* ADDED: Red asterisk to Price */}
+          <Text style={styles.label}>Price (₪) <Text style={styles.asterisk}>*</Text></Text>
           <TextInput
             style={styles.input}
             value={price}
             onChangeText={setPrice}
             placeholder="0.00"
             keyboardType="numeric"
-            placeholderTextColor="#64748b"
+            placeholderTextColor={colors.secondary}
           />
 
           <Text style={styles.label}>Image URL</Text>
@@ -94,7 +97,7 @@ export default function ProductFormModal({ product, onSave, onClose }) {
             value={image}
             onChangeText={setImage}
             placeholder="https://example.com/image.jpg"
-            placeholderTextColor="#64748b"
+            placeholderTextColor={colors.secondary}
             autoCapitalize="none"
           />
 

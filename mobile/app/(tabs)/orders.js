@@ -5,21 +5,27 @@ import {
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import api from '../../components/api';
 import OrderCard from '../../components/OrderCard';
-import { styles } from '../../styles/orders.styles';
+import ConfirmModal from '../../components/ConfirmModal';
+import { getStyles } from '../../styles/orders.styles';
 
 export default function OrdersScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  
+  // NEW: Extract dynamic colors and generate styles
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deleteOrderId, setDeleteOrderId] = useState(null);
 
   useEffect(() => {
     if (!user) {
@@ -54,18 +60,7 @@ export default function OrdersScreen() {
   }
 
   function confirmDelete(orderId) {
-    Alert.alert(
-      'Remove Order',
-      'Remove this order from your history?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: () => handleDelete(orderId),
-        },
-      ]
-    );
+    setDeleteOrderId(orderId);
   }
 
   async function handleDelete(orderId) {
@@ -83,8 +78,9 @@ export default function OrdersScreen() {
 
   if (loading) {
     return (
-      <View style={styles.spinner}>
-        <ActivityIndicator size="large" color="#009DE0" />
+      <View style={[styles.spinner, { backgroundColor: colors.background }]}>
+        {/* FIXED: Replaced hardcoded '#009DE0' with dynamic colors.accent */}
+        <ActivityIndicator size="large" color={colors.accent} />
       </View>
     );
   }
@@ -96,12 +92,12 @@ export default function OrdersScreen() {
           <Text style={styles.pageTitle}>My Orders</Text>
         </View>
         <View style={{ alignItems: 'center', paddingVertical: 60 }}>
-          <Text style={{ fontSize: 16, color: '#666', marginBottom: 20 }}>
+          <Text style={{ fontSize: 16, color: colors.secondary, marginBottom: 20 }}>
             Log in to see your orders.
           </Text>
           <TouchableOpacity
             style={styles.browseBtn}
-            onPress={() => router.replace('/login')}
+            onPress={() => router.push('/login')}
           >
             <Text style={styles.browseBtnText}>Log in</Text>
           </TouchableOpacity>
@@ -151,6 +147,21 @@ export default function OrdersScreen() {
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      <ConfirmModal
+        visible={deleteOrderId !== null}
+        icon="🗑️"
+        title="Remove Order"
+        message="Remove this order from your history?"
+        confirmLabel="Remove"
+        danger
+        onConfirm={() => {
+          const id = deleteOrderId;
+          setDeleteOrderId(null);
+          handleDelete(id);
+        }}
+        onCancel={() => setDeleteOrderId(null)}
+      />
     </View>
   );
 }
