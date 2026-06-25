@@ -17,7 +17,7 @@ import api from '../../components/api';
 import ProductCard from '../../components/ProductCard';
 import CartModal from '../../components/CartModal';
 import ProductFormModal from '../../components/ProductFormModal';
-// CHANGED: Import the dynamic getStyles generator
+import { calculateDistance } from '../../components/geo';
 import { getStyles } from '../../styles/restaurant.[id].styles';
 
 export default function RestaurantMenuPage() {
@@ -40,6 +40,7 @@ export default function RestaurantMenuPage() {
   const [showCart, setShowCart] = useState(false);
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [userLocation, setUserLocation] = useState(null);
 
   const isOwner = user?.role === 'owner' && restaurant?.ownerId === user?.id;
   const cartCount = cartRestaurantId === id ? totalQty : 0;
@@ -47,6 +48,18 @@ export default function RestaurantMenuPage() {
   useEffect(() => {
     fetchAll();
   }, [id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    api.get(`/api/users/${user.id}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (data?.lat !== undefined && data?.lng !== undefined) {
+          setUserLocation({ lat: data.lat, lng: data.lng });
+        }
+      })
+      .catch(() => {});
+  }, [user?.id]);
 
   async function fetchAll() {
     setLoading(true);
@@ -155,9 +168,21 @@ export default function RestaurantMenuPage() {
             <Text style={styles.restaurantDesc}>{restaurant.description}</Text>
           ) : null}
           {restaurant?.lat !== undefined && (
-            <Text style={styles.locationText}>
-              📍 {restaurant.lat}, {restaurant.lng}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, gap: 12 }}>
+              <Text style={styles.locationText}>
+                📍 {restaurant.lat.toFixed(4)}, {restaurant.lng.toFixed(4)}
+              </Text>
+              {userLocation && restaurant.lat !== undefined && (() => {
+                const dist = calculateDistance(userLocation.lat, userLocation.lng, restaurant.lat, restaurant.lng);
+                return (
+                  <View style={styles.distanceBadge}>
+                    <Text style={styles.distanceBadgeText}>
+                      {dist < 1 ? '< 1 km away' : `${dist.toFixed(1)} km away`}
+                    </Text>
+                  </View>
+                );
+              })()}
+            </View>
           )}
         </View>
 

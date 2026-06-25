@@ -106,4 +106,20 @@ export const getStyles = (colors) => StyleSheet.create({
     fontSize: FONTS.small,
     fontWeight: FONTS.lightBold,
   },
+  distanceBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    backgroundColor: colors.inputBg,
+    borderRadius: 8,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 3,
+    marginTop: SPACING.xs,
+    gap: 3,
+  },
+  distanceBadgeText: {
+    fontSize: FONTS.small,
+    color: colors.secondary,
+    fontWeight: FONTS.lightBold,
+  },
 });

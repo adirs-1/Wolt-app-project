@@ -43,7 +43,17 @@ export const getStyles = (colors) => StyleSheet.create({
   locationText: {
     fontSize: FONTS.small,
     color: colors.secondary,
-    marginTop: SPACING.sm,
+  },
+  distanceBadge: {
+    backgroundColor: colors.accent + '18',
+    borderRadius: 8,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 3,
+  },
+  distanceBadgeText: {
+    fontSize: FONTS.small,
+    color: colors.accent,
+    fontWeight: FONTS.lightBold,
   },
   menuHeader: {
     flexDirection: 'row',

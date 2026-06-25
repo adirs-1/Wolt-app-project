@@ -50,6 +50,14 @@ export default function RestaurantCard({ restaurant, currentUser, onEdit, onDele
           <Text style={styles.description} numberOfLines={2}>{restaurant.description}</Text>
         ) : null}
 
+        {restaurant.distance !== undefined && restaurant.distance !== Infinity && (
+          <View style={styles.distanceBadge}>
+            <Text style={styles.distanceBadgeText}>
+              📍 {restaurant.distance < 1 ? '< 1 km' : `${restaurant.distance.toFixed(1)} km`}
+            </Text>
+          </View>
+        )}
+
         {isMyRestaurant && onEdit && onDelete && (
           <View style={styles.ownerActions}>
             <TouchableOpacity style={styles.editBtn} onPress={() => onEdit(restaurant)}>
