@@ -155,7 +155,8 @@ export default function AccountScreen() {
           </Text>
           <TouchableOpacity
             style={styles.saveBtn}
-            onPress={() => router.replace('/login')}
+            // Using router.push instead of replace to ensure proper navigation from within a Tab
+            onPress={() => router.push('/login')}
           >
             <Text style={styles.saveBtnText}>Log in</Text>
           </TouchableOpacity>
