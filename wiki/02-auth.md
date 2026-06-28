@@ -39,17 +39,17 @@ New users register through the **Register screen**, accessible from the login sc
 - Entering a duplicate email: `"Email already in use"`
 
 > ### Registration screen with filled fields first section:
-![Search Page](./data/mobiledata/register_screen_filled1.png)
+![Search Page](../data/mobiledata/register_screen_filled1.png)
 > ### Registration screen with filled fields second section:
-![Search Page](./data/mobiledata/register_screen_filled2.png)
+![Search Page](../data/mobiledata/register_screen_filled2.png)
 
 ### Validation errors displayed on invalid input
 > ### Registration screen with invalid mail field:
-![Search Page](./data/mobiledata/register_screen_invalid_mail.png)
+![Search Page](../data/mobiledata/register_screen_invalid_mail.png)
 > ### Registration screen with invalid password field:
-![Search Page](./data/mobiledata/register_screen_invalid_password.png)
+![Search Page](../data/mobiledata/register_screen_invalid_password.png)
 > ### Registration screen with invalid phone field:
-![Search Page](./data/mobiledata/register_screen_invalid_phone.png)
+![Search Page](../data/mobiledata/register_screen_invalid_phone.png)
 
 ---
 
@@ -79,11 +79,11 @@ Returning users log in through the **Login screen** (the app's entry point).
 - Empty fields: prevented from submitting
 
 > Login screen:
-> ![Search Page](./data/mobiledata/login_screen.png)
+> ![Search Page](../data/mobiledata/login_screen.png)
 > Login error message - wrong username:
-![Search Page](./data/mobiledata/login_error1.png)
+![Search Page](../data/mobiledata/login_error1.png)
 > Login error message - wrong password:
-![Search Page](./data/mobiledata/login_error2.png)
+![Search Page](../data/mobiledata/login_error2.png)
 
 ---
 
@@ -129,7 +129,7 @@ Logout is available from the **Account tab**.
 4. App navigates to the Login screen
 
 > Logout confirmation modal
-![Search Page](./data/mobiledata/log_out.png)
+![Search Page](../data/mobiledata/log_out.png)
 
 ---
 
