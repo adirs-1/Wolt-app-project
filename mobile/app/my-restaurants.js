@@ -156,7 +156,7 @@ export default function MyRestaurantsPage() {
           setShowModal(true);
         }}
       >
-        <Text style={{ fontSize: 20, color: '#fff' }}>+</Text>
+        <Text style={{ fontSize: 20, color: colors.cardBg }}>+</Text>
         <Text style={styles.fabText}>Add restaurant</Text>
       </TouchableOpacity>
 

@@ -82,7 +82,7 @@ export const getStyles = (colors) => StyleSheet.create({
     gap: SPACING.sm,
   },
   fabText: {
-    color: '#ffffff',
+    color: colors.cardBg,
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },
