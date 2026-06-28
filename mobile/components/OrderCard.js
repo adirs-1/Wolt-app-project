@@ -47,7 +47,7 @@ export default function OrderCard({ order, restaurantName, onDelete }) {
 
       <View style={styles.footer}>
         <Text style={styles.totalLabel}>Total</Text>
-        <View>
+        <View style={{ alignItems: 'flex-end' }}>
           <Text style={styles.totalAmount}>₪{Number(order.total).toFixed(2)}</Text>
           {order.deliveryLat !== undefined && (
             <Text style={styles.locationText}>

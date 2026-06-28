@@ -62,6 +62,7 @@ export const getStyles = (colors) => StyleSheet.create({
   itemQtyPrice: {
     fontSize: FONTS.small,
     color: colors.secondary,
+    textAlign: 'right',
   },
   footer: {
     flexDirection: 'row',
