@@ -24,7 +24,7 @@ const orderSchema = new mongoose.Schema({
     // Where to deliver
     deliveryLat: { type: Number, required: true },
     deliveryLng: { type: Number, required: true }
-});
+}, { timestamps: true });
 
 // Change _id to id so our frontend code doesn't break
 orderSchema.set('toJSON', {

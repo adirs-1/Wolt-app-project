@@ -23,13 +23,13 @@ export default function OrdersScreen() {
   const styles = getStyles(colors);
 
   const [orders, setOrders] = useState([]);
+  const [restaurantMap, setRestaurantMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deleteOrderId, setDeleteOrderId] = useState(null);
 
   useEffect(() => {
     if (!user) {
-      // not logged in so nothing to show
       setLoading(false);
       return;
     }
@@ -40,18 +40,27 @@ export default function OrdersScreen() {
     setLoading(true);
     setError('');
     try {
-      const res = await api.get('/api/orders');
-      if (res.status === 401) {
+      const [ordersRes, restaurantsRes] = await Promise.all([
+        api.get('/api/orders'),
+        api.get('/api/restaurants'),
+      ]);
+      if (ordersRes.status === 401) {
         router.replace('/login');
         return;
       }
-      if (!res.ok) {
+      if (!ordersRes.ok) {
         setError('Failed to load orders.');
         return;
       }
-      const data = await res.json();
-      // show newest first
+      const data = await ordersRes.json();
       setOrders(data.reverse());
+
+      if (restaurantsRes.ok) {
+        const restaurants = await restaurantsRes.json();
+        const map = {};
+        restaurants.forEach((r) => { map[r.id] = r.name; });
+        setRestaurantMap(map);
+      }
     } catch {
       setError('Network error. Is the server running?');
     } finally {
@@ -141,7 +150,11 @@ export default function OrdersScreen() {
           data={orders}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <OrderCard order={item} onDelete={confirmDelete} />
+            <OrderCard
+              order={item}
+              restaurantName={restaurantMap[item.restaurantId] || 'Unknown Restaurant'}
+              onDelete={confirmDelete}
+            />
           )}
           contentContainerStyle={{ paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}

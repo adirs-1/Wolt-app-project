@@ -1,33 +1,33 @@
 import { View, Text, TouchableOpacity } from 'react-native';
-// NEW: Import useTheme for dynamic colors
 import { useTheme } from '../context/ThemeContext';
-// CHANGED: Import the dynamic getStyles generator
 import { getStyles } from '../styles/OrderCard.styles';
 
-export default function OrderCard({ order, onDelete }) {
-  // NEW: Extract colors and generate styles dynamically
+export default function OrderCard({ order, restaurantName, onDelete }) {
   const { colors } = useTheme();
   const styles = getStyles(colors);
 
-  const date = order.createdAt
-    ? new Date(order.createdAt).toLocaleString()
-    : 'Unknown date';
+  const date = (() => {
+    const d = order.createdAt
+      ? new Date(order.createdAt)
+      : order.id?.length >= 8
+      ? new Date(parseInt(order.id.substring(0, 8), 16) * 1000)
+      : null;
+    if (!d) return 'Unknown date';
+    return d.toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  })();
 
   return (
     <View style={styles.card}>
-      <View style={styles.pageHeader}>
-          <Text style={styles.pageTitle}>My Order</Text>
-      </View>
       <View style={styles.cardHeader}>
         <View style={{ flex: 1 }}>
           <Text style={styles.restaurantName}>
-            Order from restaurant
+            Order from {restaurantName} restaurant
           </Text>
           <Text style={styles.orderDate}>{date}</Text>
         </View>
         {onDelete && (
           <TouchableOpacity style={styles.deleteBtn} onPress={() => onDelete(order.id)}>
-            <Text style={styles.deleteBtnText}>🗑️</Text>
+            <Text style={styles.deleteBtnText}>Delete</Text>
           </TouchableOpacity>
         )}
       </View>
