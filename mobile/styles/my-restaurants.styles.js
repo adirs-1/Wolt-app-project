@@ -108,7 +108,7 @@ export const getStyles = (colors) => StyleSheet.create({
     alignItems: 'center',
   },
   toastText: {
-    color: '#ffffff',
+    color: colors.cardBg,
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },

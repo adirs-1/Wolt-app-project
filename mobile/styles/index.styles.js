@@ -159,7 +159,7 @@ export const getStyles = (colors) => StyleSheet.create({
     shadowRadius: 12,
   },
   toastText: {
-    color: '#ffffff',
+    color: colors.cardBg,
     fontSize: FONTS.standard,
     fontWeight: FONTS.semiBold,
   },

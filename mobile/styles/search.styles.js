@@ -20,7 +20,9 @@ export const getStyles = (colors) => StyleSheet.create({
     gap: SPACING.sm,
   },
   searchIcon: {
-    fontSize: FONTS.large,
+    width: 20,
+    height: 20,
+    tintColor: colors.secondary,
   },
   searchInput: {
     flex: 1,
