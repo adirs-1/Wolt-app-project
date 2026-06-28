@@ -107,7 +107,8 @@ export default function HomeScreen() {
   const [userLocation, setUserLocation] = useState(null);
 
   const toastOpacity = useRef(new Animated.Value(0)).current;
-  const [showToast, setShowToast] = useState(false);
+  const toastTranslateY = useRef(new Animated.Value(20)).current;
+  const [toastMessage, setToastMessage] = useState('');
 
   useEffect(() => {
     fetchRestaurants();
@@ -148,16 +149,21 @@ export default function HomeScreen() {
     }
   }
 
-  function triggerSuccessToast() {
-    setShowToast(true);
-    toastOpacity.setValue(1);
-    setTimeout(() => {
-      Animated.timing(toastOpacity, {
-        toValue: 0,
-        duration: 500,
-        useNativeDriver: true,
-      }).start(() => setShowToast(false));
-    }, 1000);
+  function triggerSuccessToast(message = 'Restaurant created successfully!') {
+    setToastMessage(message);
+    toastOpacity.setValue(0);
+    toastTranslateY.setValue(20);
+    Animated.parallel([
+      Animated.timing(toastOpacity, { toValue: 1, duration: 250, useNativeDriver: true }),
+      Animated.timing(toastTranslateY, { toValue: 0, duration: 250, useNativeDriver: true }),
+    ]).start(() => {
+      setTimeout(() => {
+        Animated.parallel([
+          Animated.timing(toastOpacity, { toValue: 0, duration: 300, useNativeDriver: true }),
+          Animated.timing(toastTranslateY, { toValue: 20, duration: 300, useNativeDriver: true }),
+        ]).start();
+      }, 2000);
+    });
   }
 
   async function handleSave(data) {
@@ -358,11 +364,12 @@ export default function HomeScreen() {
         />
       )}
 
-      {showToast && (
-        <Animated.View style={[styles.toastContainer, { opacity: toastOpacity }]}>
-          <Text style={styles.toastText}>✅ Restaurant Added Successfully!</Text>
-        </Animated.View>
-      )}
+      <Animated.View
+        style={[styles.toastContainer, { opacity: toastOpacity, transform: [{ translateY: toastTranslateY }] }]}
+        pointerEvents="none"
+      >
+        <Text style={styles.toastText}>{toastMessage}</Text>
+      </Animated.View>
     </View>
   );
 }

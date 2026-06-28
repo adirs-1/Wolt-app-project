@@ -250,7 +250,7 @@ export default function AccountScreen() {
             style={styles.sectionRow}
             onPress={() => router.push('/my-restaurants')}
           >
-            <Text style={styles.sectionRowEmoji}>🏪</Text>
+            <Image source={require('../../assets/icon-discover.png')} style={[styles.sectionRowIcon, { tintColor: colors.secondary }]} />
             <Text style={styles.sectionRowText}>My Restaurants</Text>
             <Text style={styles.sectionRowChevron}>›</Text>
           </TouchableOpacity>
@@ -259,12 +259,12 @@ export default function AccountScreen() {
           style={styles.sectionRow}
           onPress={() => router.push('/(tabs)/orders')}
         >
-          <Text style={styles.sectionRowEmoji}>📦</Text>
+          <Image source={require('../../assets/icon-orders.png')} style={[styles.sectionRowIcon, { tintColor: colors.secondary }]} />
           <Text style={styles.sectionRowText}>My Orders</Text>
           <Text style={styles.sectionRowChevron}>›</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.sectionRowLast} onPress={handleLogout}>
-          <Text style={styles.sectionRowEmoji}>🚪</Text>
+          <Image source={require('../../assets/icon-logout.png')} style={[styles.sectionRowIcon, { tintColor: colors.error }]} />
           <Text style={styles.sectionRowTextDanger}>Log out</Text>
         </TouchableOpacity>
       </View>

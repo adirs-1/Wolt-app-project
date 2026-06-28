@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
+  Animated,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +28,26 @@ export default function MyRestaurantsPage() {
   const [error, setError] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
+  const [toastMessage, setToastMessage] = useState('');
+  const toastOpacity = useRef(new Animated.Value(0)).current;
+  const toastTranslateY = useRef(new Animated.Value(20)).current;
+
+  function triggerToast(message) {
+    setToastMessage(message);
+    toastOpacity.setValue(0);
+    toastTranslateY.setValue(20);
+    Animated.parallel([
+      Animated.timing(toastOpacity, { toValue: 1, duration: 250, useNativeDriver: true }),
+      Animated.timing(toastTranslateY, { toValue: 0, duration: 250, useNativeDriver: true }),
+    ]).start(() => {
+      setTimeout(() => {
+        Animated.parallel([
+          Animated.timing(toastOpacity, { toValue: 0, duration: 300, useNativeDriver: true }),
+          Animated.timing(toastTranslateY, { toValue: 20, duration: 300, useNativeDriver: true }),
+        ]).start();
+      }, 2000);
+    });
+  }
 
   useEffect(() => {
     if (!user || user.role !== 'owner') {
@@ -89,6 +110,7 @@ export default function MyRestaurantsPage() {
         if (res.ok) {
           const created = await res.json();
           setMyRestaurants((prev) => [...prev, created]);
+          triggerToast('Restaurant created successfully!');
         } else {
           setError('Failed to create restaurant.');
         }
@@ -170,6 +192,16 @@ export default function MyRestaurantsPage() {
           }}
         />
       )}
+
+      <Animated.View
+        style={[
+          styles.toast,
+          { opacity: toastOpacity, transform: [{ translateY: toastTranslateY }] },
+        ]}
+        pointerEvents="none"
+      >
+        <Text style={styles.toastText}>{toastMessage}</Text>
+      </Animated.View>
     </View>
   );
 }
