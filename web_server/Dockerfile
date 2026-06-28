@@ -12,7 +12,7 @@ RUN npm install
 COPY src ./src
 
 # Expose the port the web app runs on
-EXPOSE 8000
+EXPOSE 3001
 
 # Start the Node.js server
 CMD ["npm", "start"]
