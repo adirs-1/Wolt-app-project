@@ -150,7 +150,7 @@ export default function RestaurantMenuPage() {
         onPress={() => router.back()}
         hitSlop={{ top: 25, bottom: 25, left: 25, right: 25 }}
       >
-        <Text style={styles.backBtnText}>←</Text>
+        <Text style={styles.backBtnText}>‹</Text>
       </TouchableOpacity>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>

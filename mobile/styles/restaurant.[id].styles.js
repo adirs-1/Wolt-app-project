@@ -134,9 +134,12 @@ export const getStyles = (colors) => StyleSheet.create({
     justifyContent: 'center',
   },
   backBtnText: {
-    color: '#fff', // White is best for contrast over the dark transparent circle background
-    fontSize: 18,
+    color: '#fff',
+    fontSize: 26,
     fontWeight: FONTS.bold,
+    lineHeight: 26,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   spinner: {
     flex: 1,
