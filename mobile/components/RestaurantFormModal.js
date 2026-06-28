@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import {
   View,
   Text,
+  Image,
   Modal,
   TextInput,
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useTheme } from '../context/ThemeContext';
 import { getStyles } from '../styles/RestaurantFormModal.styles';
 
@@ -47,6 +49,21 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
     }
     setError('');
   }, [restaurant]);
+
+  async function handlePickImage() {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) return;
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.5,
+      base64: true,
+    });
+    if (!result.canceled) {
+      setImage(`data:image/jpeg;base64,${result.assets[0].base64}`);
+    }
+  }
 
   function handleSave() {
     setError('');
@@ -121,15 +138,25 @@ export default function RestaurantFormModal({ restaurant, onSave, onClose }) {
               ))}
             </ScrollView>
 
-            <Text style={styles.label}>Image URL</Text>
-            <TextInput
-              style={styles.input}
-              value={image}
-              onChangeText={setImage}
-              placeholder="https://example.com/image.jpg"
-              placeholderTextColor={colors.secondary}
-              autoCapitalize="none"
-            />
+            <Text style={styles.label}>Restaurant Photo</Text>
+            <TouchableOpacity style={styles.imagePicker} onPress={handlePickImage}>
+              {image ? (
+                <>
+                  <Image source={{ uri: image }} style={styles.imagePreview} />
+                  <View style={styles.imageOverlay}>
+                    <Text style={styles.imageOverlayText}>Change photo</Text>
+                  </View>
+                  <TouchableOpacity style={styles.removeBtn} onPress={(e) => { e.stopPropagation?.(); setImage(''); }}>
+                    <Text style={styles.removeBtnText}>✕</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <View style={styles.imagePickerEmpty}>
+                  <Image source={require('../assets/icon-photo.png')} style={styles.imagePickerIcon} />
+                  <Text style={styles.imagePickerLabel}>Tap to add a photo</Text>
+                </View>
+              )}
+            </TouchableOpacity>
 
             <View style={styles.row}>
               <View style={styles.half}>

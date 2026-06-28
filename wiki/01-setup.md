@@ -44,8 +44,8 @@ Expected output:
 
 To see server logs:
 ```bash
-docker-compose logs web_server        # one-time snapshot
-docker-compose logs -f web_server     # follow in real time
+docker-compose logs web_server
+docker-compose logs -f web_server
 ```
 
 To stop the containers:

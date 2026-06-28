@@ -16,8 +16,15 @@ The **Discover tab** (home screen) loads all restaurants from the server and org
 
 Tapping a restaurant opens its menu page.
 
-> **Screenshot placeholder:** Home screen showing restaurant sections
+> Home screen showing restaurant sections
+> Home screen restaurant owner user:
+![Search Page](./data/mobiledata/home_screen_owner.png)
 
+> Home screen regular user:
+![Search Page](./data/mobiledata/home_screen_regular.png)
+
+> Home screen guest user:
+![Search Page](./data/mobiledata/guest.png)
 ---
 
 ### Create a Restaurant (Owner only)
@@ -43,9 +50,11 @@ Only users registered as **Restaurant Owners** can create restaurants.
 1. Tap the **My Restaurants** link in the Account tab
 2. Tap the **+** floating action button
 
-> **Screenshot placeholder:** Restaurant creation form
+> Restaurant creation form:
+![Search Page](./data/mobiledata/restaurant_create.png)
 >
-> **Screenshot placeholder:** Newly created restaurant on the home screen
+> Newly created restaurant on the home screen:
+![Search Page](./data/mobiledata/restaurant_on_screen.png)
 
 ---
 
@@ -58,7 +67,8 @@ Owners see **Edit** and **Delete** buttons on their restaurant cards.
 3. Modify any fields
 4. Tap **Save** — sends `PATCH /api/restaurants/:id`
 
-> **Screenshot placeholder:** Edit restaurant form with pre-filled data
+> Edit restaurant form with pre-filled data:
+![Search Page](./data/mobiledata/restaurant_edit.png)
 
 ---
 
@@ -69,7 +79,8 @@ Owners see **Edit** and **Delete** buttons on their restaurant cards.
 3. Tap **Delete** to confirm — sends `DELETE /api/restaurants/:id`
 4. The restaurant and **all its menu items** are permanently removed
 
-> **Screenshot placeholder:** Delete confirmation modal
+> Delete confirmation modal
+![Search Page](./data/mobiledata/restaurant_delete.png)
 
 ---
 
@@ -83,7 +94,8 @@ Tapping a restaurant from the home screen opens the **Restaurant Menu page**, wh
 - Full list of menu items with image, name, description, and price
 - **Add to Cart** button on each item
 
-> **Screenshot placeholder:** Restaurant menu page
+> Restaurant menu page
+![Search Page](./data/mobiledata/restaurant_page.png)
 
 ---
 
@@ -103,7 +115,8 @@ On the restaurant menu page, owners see an **+ Add item** button in the menu hea
 
 3. Tap **Save** — sends `POST /api/restaurants/:id/products`
 
-> **Screenshot placeholder:** Add product form
+> Add product form
+![Search Page](./data/mobiledata/add_item.png)
 
 ---
 
@@ -113,8 +126,8 @@ On the restaurant menu page, owners see an **+ Add item** button in the menu hea
 2. The form opens pre-filled with current values
 3. Modify fields and tap **Save** — sends `PATCH /api/restaurants/:id/products/:pId`
 
-> **Screenshot placeholder:** Edit product form
-
+>  Edit product form
+![Search Page](./data/mobiledata/edit_item.png)
 ---
 
 ### Delete a Menu Item (Owner only)
@@ -123,7 +136,8 @@ On the restaurant menu page, owners see an **+ Add item** button in the menu hea
 2. A confirmation modal appears: `"Delete [product name]? This cannot be undone."`
 3. Tap **Delete** to confirm — sends `DELETE /api/restaurants/:id/products/:pId`
 
-> **Screenshot placeholder:** Product delete confirmation
+> Product delete confirmation
+![Search Page](./data/mobiledata/delete_item.png)
 
 ---
 
@@ -143,7 +157,11 @@ Tap the **View cart** floating button to open the cart modal:
 - Delivery location (auto-filled from user's saved location)
 - **Place Order** button
 
-> **Screenshot placeholder:** Cart modal with items
+> Cart modal with items
+![Search Page](./data/mobiledata/placing_order.png)
+
+> Trying to buy products from restaurant 'A' when cart carries products from restaurant 'B'
+![Search Page](./data/mobiledata/clear_cart_warn.png)
 
 ### Placing an Order
 
@@ -158,8 +176,12 @@ Tap the **View cart** floating button to open the cart modal:
 
 > Users who are not logged in see a **"Login Required"** prompt instead
 
-> **Screenshot placeholder:** Successful order placement
-
+> Guest can't order
+![Search Page](./data/mobiledata/guest_cant_order.png)
+> Guest can't see order history
+![Search Page](./data/mobiledata/guest_no_orders.png)
+> Guest can't see profile
+![Search Page](./data/mobiledata/guest_no_profile.png)
 ---
 
 ## Order History
@@ -177,8 +199,8 @@ Each order card displays:
 
 Orders are fetched from `GET /api/orders` and shown newest first.
 
-> **Screenshot placeholder:** Orders tab with order history
-
+> Orders tab with order history
+![Search Page](./data/mobiledata/order_history.png)
 ---
 
 ### Delete an Order
@@ -188,8 +210,8 @@ Orders are fetched from `GET /api/orders` and shown newest first.
 3. Tap **Delete** to confirm — sends `DELETE /api/orders/:id`
 4. The order is removed from the list
 
-> **Screenshot placeholder:** Order delete confirmation
-
+> Order delete confirmation
+![Search Page](./data/mobiledata/delete_order.png)
 ---
 
 ## Profile & Location
@@ -207,8 +229,11 @@ Logged-in users can update their profile from the **Account tab**:
 | Password | Optional — leave blank to keep current |
 
 Tap **Edit** → modify fields → tap **Save Changes** — sends `PATCH /api/users/:id`.
+> Account view section 1:
+![Search Page](./data/mobiledata/profile_part1.png)
 
-> **Screenshot placeholder:** Account edit screen
+> Account edit screen
+![Search Page](./data/mobiledata/profile_part2_with_edit.png)
 
 ---
 
@@ -222,7 +247,8 @@ When logged in, a location pill appears in the top header next to the Wolt logo 
 4. Tap **Save** — updates the location via `PATCH /api/users/:id`
 5. The header pill and restaurant distance badges update immediately
 
-> **Screenshot placeholder:** Location edit modal with city preview
+> Location edit modal with city preview
+![Search Page](./data/mobiledata/location_update.png)
 
 ---
 
@@ -238,4 +264,5 @@ The **Search tab** allows searching across both restaurants and menu items simul
 
 Search is case-insensitive and matches against names and descriptions.
 
-> **Screenshot placeholder:** Search results showing restaurants and dishes
+> Search results showing restaurants and dishes
+![Search Page](./data/mobiledata/search.png)
