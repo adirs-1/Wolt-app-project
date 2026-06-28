@@ -194,7 +194,7 @@ const UserController = {
         }
 
         try {
-            const updatedUser = await UserModel.findByIdAndUpdate(userId, safeUpdateData, { new: true });
+            const updatedUser = await UserModel.findByIdAndUpdate(userId, safeUpdateData, { returnDocument: 'after' });
 
             if (!updatedUser) return res.status(404).json({ error: "User not found." });
 
