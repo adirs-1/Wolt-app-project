@@ -38,18 +38,27 @@ New users register through the **Register screen**, accessible from the login sc
 - Entering an invalid phone: `"Invalid phone number"`
 - Entering a duplicate email: `"Email already in use"`
 
-> ### Registration screen with filled fields first section:
-![Search Page](../data/mobiledata/register_screen_filled1.png)
-> ### Registration screen with filled fields second section:
-![Search Page](../data/mobiledata/register_screen_filled2.png)
+**Registration screen — first section:**
+
+![Registration screen filled part 1](../data/mobiledata/register_screen_filled1.png)
+
+**Registration screen — second section:**
+
+![Registration screen filled part 2](../data/mobiledata/register_screen_filled2.png)
 
 ### Validation errors displayed on invalid input
-> ### Registration screen with invalid mail field:
-![Search Page](../data/mobiledata/register_screen_invalid_mail.png)
-> ### Registration screen with invalid password field:
-![Search Page](../data/mobiledata/register_screen_invalid_password.png)
-> ### Registration screen with invalid phone field:
-![Search Page](../data/mobiledata/register_screen_invalid_phone.png)
+
+**Invalid email field:**
+
+![Invalid email](../data/mobiledata/register_screen_invalid_mail.png)
+
+**Invalid password field:**
+
+![Invalid password](../data/mobiledata/register_screen_invalid_password.png)
+
+**Invalid phone field:**
+
+![Invalid phone](../data/mobiledata/register_screen_invalid_phone.png)
 
 ---
 
@@ -78,12 +87,17 @@ Returning users log in through the **Login screen** (the app's entry point).
 - Wrong email or password: `"Invalid email or password"` displayed inline
 - Empty fields: prevented from submitting
 
-> Login screen:
-> ![Search Page](../data/mobiledata/login_screen.png)
-> Login error message - wrong username:
-![Search Page](../data/mobiledata/login_error1.png)
-> Login error message - wrong password:
-![Search Page](../data/mobiledata/login_error2.png)
+**Login screen:**
+
+![Login screen](../data/mobiledata/login_screen.png)
+
+**Login error — wrong email:**
+
+![Login error wrong email](../data/mobiledata/login_error1.png)
+
+**Login error — wrong password:**
+
+![Login error wrong password](../data/mobiledata/login_error2.png)
 
 ---
 
@@ -128,8 +142,9 @@ Logout is available from the **Account tab**.
 3. On confirm → JWT token is cleared from device storage, AuthContext resets
 4. App navigates to the Login screen
 
-> Logout confirmation modal
-![Search Page](../data/mobiledata/log_out.png)
+**Logout confirmation modal:**
+
+![Logout confirmation](../data/mobiledata/log_out.png)
 
 ---
 
