@@ -14,6 +14,20 @@ A full-stack food delivery application built with **React Native (Expo)** for mo
 
 ---
 
+## Team Workflow
+
+The project was divided among three developers (Itay, Guy and Adir), each owning a distinct area:
+
+| Developer | Area | Responsibilities |
+|-----------|------|-----------------|
+| **Adir** | Backend & Database | Built the entire Node.js/Express server, all API endpoints, MongoDB schemas with Mongoose, JWT authentication middleware, and the database seeder |
+| **Itay (scrum master)** | Frontend Foundation | Created the React Native project skeleton, navigation structure, and implemented the full registration and login flow including input validation |
+| **Guy** | Frontend Features | Built the home screen and all tabs (Discover, Search, Orders, Account), the user profile page, the global search, and the cart and order system |
+
+This separation allowed backend and frontend work to proceed in parallel from the start, with integration happening at clearly defined API contracts.
+
+---
+
 ## System Architecture
 
 ```
