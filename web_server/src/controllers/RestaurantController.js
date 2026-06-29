@@ -117,7 +117,7 @@ const RestaurantController = {
                 return res.status(400).json({ error: "No valid fields provided for update" });
             }
 
-            const updatedRestaurant = await RestaurantModel.findByIdAndUpdate(restaurantId, safeUpdateData, { new: true });
+            const updatedRestaurant = await RestaurantModel.findByIdAndUpdate(restaurantId, safeUpdateData, { returnDocument: 'after' });
 
             return res.status(200).json(updatedRestaurant);
         } catch (error) {

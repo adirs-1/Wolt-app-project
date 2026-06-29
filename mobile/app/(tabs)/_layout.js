@@ -1,6 +1,23 @@
 import { useState, useEffect } from 'react';
 import { Tabs } from 'expo-router';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
+
+// To revert to emoji icons, change USE_IMAGE_ICONS to false
+const USE_IMAGE_ICONS = true;
+
+const TAB_ICONS = {
+  discover: require('../../assets/icon-discover.png'),
+  search:   require('../../assets/icon-search.png'),
+  orders:   require('../../assets/icon-orders.png'),
+  account:  require('../../assets/icon-account.png'),
+};
+
+function TabIcon({ emoji, iconKey, color }) {
+  if (USE_IMAGE_ICONS) {
+    return <Image source={TAB_ICONS[iconKey]} style={{ width: 24, height: 24, tintColor: color }} />;
+  }
+  return <Text style={{ fontSize: 20, color }}>{emoji}</Text>;
+}
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -97,10 +114,10 @@ export default function TabsLayout() {
         tabBarActiveTintColor: '#009DE0',
         tabBarInactiveTintColor: '#64748b',
       }}>
-        <Tabs.Screen name="index" options={{ tabBarLabel: 'Discover', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🍽️</Text> }} />
-        <Tabs.Screen name="search" options={{ tabBarLabel: 'Search', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🔍</Text> }} />
-        <Tabs.Screen name="orders" options={{ tabBarLabel: 'Orders', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>📦</Text> }} />
-        <Tabs.Screen name="account" options={{ tabBarLabel: 'Account', tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>👤</Text> }} />
+        <Tabs.Screen name="index" options={{ tabBarLabel: 'Discover', tabBarIcon: ({ color }) => <TabIcon emoji="🍽️" iconKey="discover" color={color} /> }} />
+        <Tabs.Screen name="search" options={{ tabBarLabel: 'Search', tabBarIcon: ({ color }) => <TabIcon emoji="🔍" iconKey="search" color={color} /> }} />
+        <Tabs.Screen name="orders" options={{ tabBarLabel: 'Orders', tabBarIcon: ({ color }) => <TabIcon emoji="📦" iconKey="orders" color={color} /> }} />
+        <Tabs.Screen name="account" options={{ tabBarLabel: 'Account', tabBarIcon: ({ color }) => <TabIcon emoji="👤" iconKey="account" color={color} /> }} />
       </Tabs>
 
       <LocationEditModal

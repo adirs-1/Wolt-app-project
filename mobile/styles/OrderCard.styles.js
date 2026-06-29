@@ -33,11 +33,16 @@ export const getStyles = (colors) => StyleSheet.create({
     marginTop: 2,
   },
   deleteBtn: {
-    padding: 4,
+    backgroundColor: colors.error,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: 8,
+    alignSelf: 'center',
   },
   deleteBtnText: {
-    fontSize: 18,
-    color: colors.secondary,
+    fontSize: FONTS.small,
+    fontWeight: FONTS.semiBold,
+    color: '#ffffff',
   },
   itemsSection: {
     padding: SPACING.md,
@@ -57,6 +62,7 @@ export const getStyles = (colors) => StyleSheet.create({
   itemQtyPrice: {
     fontSize: FONTS.small,
     color: colors.secondary,
+    textAlign: 'right',
   },
   footer: {
     flexDirection: 'row',

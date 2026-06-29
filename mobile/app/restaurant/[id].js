@@ -17,6 +17,7 @@ import api from '../../components/api';
 import ProductCard from '../../components/ProductCard';
 import CartModal from '../../components/CartModal';
 import ProductFormModal from '../../components/ProductFormModal';
+import ConfirmModal from '../../components/ConfirmModal';
 import { calculateDistance } from '../../components/geo';
 import { getStyles } from '../../styles/restaurant.[id].styles';
 
@@ -24,7 +25,7 @@ export default function RestaurantMenuPage() {
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const { user } = useAuth();
-  const { addToCart, totalQty, cartRestaurantId } = useCart();
+  const { addToCart, clearCart, totalQty, cartRestaurantId } = useCart();
   
   // NEW: Extract colors and generate styles dynamically
   const { colors } = useTheme();
@@ -41,6 +42,7 @@ export default function RestaurantMenuPage() {
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [userLocation, setUserLocation] = useState(null);
+  const [pendingProduct, setPendingProduct] = useState(null);
 
   const isOwner = user?.role === 'owner' && restaurant?.ownerId === user?.id;
   const cartCount = cartRestaurantId === id ? totalQty : 0;
@@ -150,7 +152,7 @@ export default function RestaurantMenuPage() {
         onPress={() => router.back()}
         hitSlop={{ top: 25, bottom: 25, left: 25, right: 25 }}
       >
-        <Text style={styles.backBtnText}>←</Text>
+        <Text style={styles.backBtnText}>‹</Text>
       </TouchableOpacity>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
@@ -216,7 +218,13 @@ export default function RestaurantMenuPage() {
             <ProductCard
               key={p.id}
               product={p}
-              onAddToCart={(product) => addToCart(product, id)}
+              onAddToCart={(product) => {
+                if (cartRestaurantId && cartRestaurantId !== id) {
+                  setPendingProduct(product);
+                } else {
+                  addToCart(product, id);
+                }
+              }}
               onEdit={isOwner ? (product) => { setEditingProduct(product); setShowProductModal(true); } : null}
               onDelete={isOwner ? handleDeleteProduct : null}
             />
@@ -249,6 +257,21 @@ export default function RestaurantMenuPage() {
           }}
         />
       )}
+
+      <ConfirmModal
+        visible={!!pendingProduct}
+        icon="🛒"
+        title="Start a new order?"
+        message={`Your cart has items from a different restaurant. Clear it and add "${pendingProduct?.name}" to this order?`}
+        confirmLabel="Clear & Add"
+        danger
+        onConfirm={() => {
+          clearCart();
+          addToCart(pendingProduct, id);
+          setPendingProduct(null);
+        }}
+        onCancel={() => setPendingProduct(null)}
+      />
     </View>
   );
 }

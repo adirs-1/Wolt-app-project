@@ -135,10 +135,9 @@ export const getStyles = (colors) => StyleSheet.create({
     padding: SPACING.lg,
     gap: SPACING.md,
   },
-  sectionRowEmoji: {
-    fontSize: FONTS.large,
-    width: 28,
-    textAlign: 'center',
+  sectionRowIcon: {
+    width: 22,
+    height: 22,
   },
   sectionRowText: {
     flex: 1,

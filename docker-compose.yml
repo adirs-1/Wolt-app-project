@@ -1,73 +1,33 @@
-version: '3.8'
-
 services:
- # The data base
+
   mongodb:
-    image: mongo:latest
+    image: mongo:7
     container_name: wolt_mongodb
     ports:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
-  # 1. C++ TCP Server Service (Exercise 2)
-  server:
-    build: .
-    container_name: server_container
-    command: ["./server_app", "8080"]
-    ports:
-      - "8080:8080"
-    volumes:
-      - ./data:/app/data
-
-  # 2. Python Client Service (Exercise 2)
-  client:
-    build: .
-    container_name: client_container
-    command: ["python3", "src/ClientRecommendation.py", "server", "8080"]
-    depends_on:
-      - server
-    stdin_open: true
-    tty: true
-    profiles:
-      - donotstart
-
-  # 3. Google Test Service (Exercise 2)
-  tests:
-    build: .
-    container_name: tests_container
-    command: ["./run_tests"]
-    profiles:
-      - donotstart
-
-  # 4. Node.js MVC Web Server (Backend)
-  web:
+  web_server:
     build: ./web_server
-    container_name: web_container
+    container_name: wolt_web_server
     ports:
-      - "8000:5000"
+      - "3001:3001"
     environment:
-      - CPP_HOST=server
-      - CPP_PORT=8080
       - MONGO_URI=mongodb://mongodb:27017/woltDB
-    depends_on:
-      - mongodb
     env_file:
       - ./web_server/.env
-    volumes:
-      - ./web_server:/app
-      - ./frontend/build:/frontend/build
-
-  # 5. React Frontend
-  frontend:
-    build: ./frontend
-    container_name: frontend_container
-    ports:
-      - "3000:3000"
     depends_on:
-      - web
-    volumes:
-      - ./frontend/src:/app/src
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   mongodb_data:
