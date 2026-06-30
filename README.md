@@ -44,9 +44,11 @@ The project was divided among three developers (Itay, Guy and Adir), each owning
 
 ### Task Management - our Jira board
 
+*Our sprint board showing task distribution and progress tracking.*
+
+
 ![Jira Board Screenshot](data/jira_board1.png)
 
-*Our sprint board showing task distribution and progress tracking.*
 
 ---
 
