@@ -1,4 +1,4 @@
-# Wolt Clone — Advanced Programming Project (Part 5)
+# Wolt Clone — Advanced Programming Project
 
 A full-stack food delivery app inspired by Wolt, built with **React Native (Expo)** for mobile and **Node.js/Express + MongoDB** for the backend.
 
